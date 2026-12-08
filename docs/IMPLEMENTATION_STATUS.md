@@ -25,7 +25,9 @@ Revisión de trabajo: 8 de diciembre de 2026. Este documento describe el reposit
 | P0 compilación | `assembleDebug` realizado | Reproducir en instalación limpia y completar matriz de aceptación |
 | P0 pruebas | Comandos documentados en `docs/RELEASE_CHECKLIST.md` | Las pruebas de emulador/dispositivo real deben completarse antes de distribución |
 | P0 web | Sitio estático y configuración Firebase preparados | Dominio, titularidad, textos legales y publicación no configurados |
-| P1 crisis | Ayuda global, plan, llamada manual y herramientas accesibles | Refugio, acceso rápido/widget, voz opcional y pruebas dedicadas pendientes |
+| P1 crisis | Pantalla dedicada «Necesito ayuda ahora» con llamadas manuales, contactos, plan, refugio y ejercicios opcionales | Widget/accesos rápidos y pruebas amplias de accesibilidad pendientes |
+| P1 refugio | Notas propias de texto, editar y borrar; límite 20, guardadas en el bloque cifrado | Fotos/audio pospuestos hasta implementar importación cifrada sin cachés/metadata; no se graba audio |
+| P1 voz | Interfaz visual completa sigue disponible | Voz pospuesta porque no se ha verificado un TTS local y sin red en los dispositivos objetivo |
 | P1 contenido | Fuentes enlazadas y carácter educativo indicado | Revisión por psicología/psiquiatría y usuarios con experiencia vivida pendiente |
 | P2 institucional | Propuesta ética en documento | Sin marca blanca activa, acuerdos, ventas ni acceso a datos |
 | P3 expansión | Pospuesta | Depende de validación, necesidades y recursos verificados |
@@ -36,6 +38,8 @@ Revisión de trabajo: 8 de diciembre de 2026. Este documento describe el reposit
 - Tests: 3 correctos; validan configuración, fuentes y el estado de país no configurado.
 - Lint: correcto; quedan avisos de dependencias/API por revisar, no errores.
 - Emulador Android API 36: instalación y apertura correctas; onboarding limpio, selector de país y «Ayuda ahora» antes de configuración comprobados; al elegir España se ven 024 y 112.
+- Emulador API 36: pantalla urgente dedicada y país sin configurar comprobados; al seleccionar España aparecen el marcador 112, la línea 024, alcance/fecha y enlaces oficiales. Se abrió el marcador con `ACTION_DIAL` y el número 112; no se inició ninguna llamada.
+- Refugio: guardar una nota ficticia y recuperar su contenido tras cerrar y volver a abrir el proceso; no se probó importación de medios porque no está implementada.
 - Logcat revisado tras la prueba; no se observó `FATAL EXCEPTION` de la app.
 - No se hicieron pruebas de lectores de pantalla, accesibilidad completa, funcionamiento de llamadas reales ni establecimiento de Google Maps.
 - APK debug de verificación: `app/build/outputs/apk/debug/app-debug.apk` (artefacto local ignorado por Git; no distribuir).

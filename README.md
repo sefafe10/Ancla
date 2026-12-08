@@ -6,7 +6,8 @@ Aplicación Android nativa de apoyo emocional, offline-first y sin analítica co
 
 - Acceso a «Ayuda ahora» y apertura manual del marcador (`ACTION_DIAL`); la app no llama ni envía alertas automáticamente.
 - Onboarding para seleccionar España, México o Colombia y opción para omitirlo y completar más tarde. No se inventan números para países no identificados.
-- Plan personal, contactos de confianza, registro del estado emocional, evolución, diario, ejercicios de respiración, grounding, atención plena y relajación, pequeños pasos y recursos educativos.
+- Pantalla «Necesito ayuda ahora» accesible en cualquier momento, con emergencias, línea de apoyo, contacto favorito, plan, refugio y ejercicios opcionales.
+- Plan personal, contactos de confianza, refugio opcional de notas breves propias, registro del estado emocional, evolución, diario, respiración, grounding, atención plena, relajación, pequeños pasos y recursos educativos.
 - Datos locales cifrados con AES-GCM y Android Keystore. Sin cuenta ni backend de usuarios.
 - Acción de borrado de los datos locales de Ancla, con confirmación.
 - Directorio abierto pausado. La búsqueda manual abre Google Maps con la consulta elegida por la persona; la app no obtiene ubicación para esa ruta.

@@ -21,6 +21,10 @@ Explorar un piloto de Ancla como herramienta gratuita y complementaria para faci
 3. Piloto pequeño, voluntario y con protocolo humano acordado, sin telemetría de salud.
 4. Mantenimiento técnico y actualización de recursos, con alcance y coste definidos por separado.
 
+## Hipótesis económicas indicadas en el prompt
+
+Como punto de partida para que Sergio lo valore —no como tarifa recomendada ni estimación de mercado— el prompt propone explorar 300–900 € por personalización inicial y 30–100 €/mes por soporte/actualizaciones, ajustados al esfuerzo, obligaciones fiscales, validación y contratos. No se muestran en la app, no constituyen una oferta y no se ha investigado su viabilidad comercial.
+
 ## No incluido ni autorizado
 
 Marca blanca, cesión de datos, cuentas institucionales, integración con historias clínicas, seguimiento, exclusividad, afirmaciones de eficacia, precios, acuerdos o uso de logotipos requieren diseño, revisión y autorización independientes. No se ha contactado con organizaciones.

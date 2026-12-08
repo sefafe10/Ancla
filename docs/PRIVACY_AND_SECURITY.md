@@ -4,7 +4,7 @@ Estado local de desarrollo, 8 de diciembre de 2026. Pendiente de auditoría inde
 
 ## Datos de la app
 
-El plan personal, preferencias, contactos de confianza, diario, registros de ánimo y objetivos se guardan en un bloque local cifrado AES-GCM. La clave se mantiene en Android Keystore. Ancla no requiere cuenta y no dispone de backend de usuarios, analítica conductual, anuncios ni SDK de publicidad según el código auditado.
+El plan personal, preferencias, contactos de confianza, notas del refugio, diario, registros de ánimo y objetivos se guardan en un bloque local cifrado AES-GCM. La clave se mantiene en Android Keystore. Ancla no requiere cuenta y no dispone de backend de usuarios, analítica conductual, anuncios ni SDK de publicidad según el código auditado.
 
 El usuario puede borrar el bloque y la clave local desde la sección de apoyo, con confirmación. Android puede tener sus propios mecanismos del sistema operativo; no afirmar borrado forense de copias o imágenes del dispositivo. El contenido seleccionado para compartir se entrega al selector nativo solo después de una acción del usuario. No se crean enlaces web del plan.
 

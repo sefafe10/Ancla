@@ -7,6 +7,7 @@
 - [ ] Psicología clínica/psiquiatría revisa todas las frases de crisis, límites y criterios de derivación.
 - [ ] Revisar el plan de seis pasos y atribución/adaptación respecto al modelo VA MIRECC.
 - [ ] Revisar respiración, grounding, relajación muscular, mindfulness y objetivos; documentar cuándo parar y alternativas.
+- [ ] Revisar el texto del flujo «Necesito ayuda ahora» y la presentación del refugio privado; confirmar que las notas propias no se presentan como intervención clínica.
 - [ ] Revisar fuentes, teléfonos, alcance geográfico, horarios, coste y acceso desde móvil/tablet en cada territorio.
 - [ ] Evaluar el lenguaje para no culpabilizar, diagnosticar, prometer prevención ni minimizar una crisis.
 - [ ] Revisar con personas con experiencia vivida y grupos diversos, con consentimiento, apoyo y protocolo de incidencias.
