@@ -1,6 +1,7 @@
 package com.ancla.safespace.presentation.places
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -107,6 +108,12 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
         loadingMessage = "Obteniendo tu ubicación aproximada…"
         isLoading = true
         errorMessage = null
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            isLoading = false
+            permissionDenied = true
+            errorMessage = "No hay permiso de ubicación. Puedes buscar una localidad manualmente."
+            return
+        }
         val client = LocationServices.getFusedLocationProviderClient(context)
         runCatching {
             client.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, CancellationTokenSource().token)
@@ -124,7 +131,11 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
                 }
         }.onFailure { exception ->
             isLoading = false
-            errorMessage = exception.localizedMessage ?: "El servicio de ubicación no está disponible. Prueba la búsqueda manual."
+            errorMessage = if (exception is SecurityException) {
+                "El permiso de ubicación ya no está disponible. Puedes buscar una localidad manualmente."
+            } else {
+                exception.localizedMessage ?: "El servicio de ubicación no está disponible. Prueba la búsqueda manual."
+            }
         }
     }
 
@@ -133,7 +144,36 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
         if (granted) locate()
     }
 
+    fun openExternalSearch(locality: String) {
+        val search = if (locality.isBlank()) {
+            "psicólogos y centros de salud mental cerca de mí"
+        } else {
+            "psicólogos y centros de salud mental en ${locality.trim()}"
+        }
+        val uri = Uri.Builder()
+            .scheme("https")
+            .authority("www.google.com")
+            .appendPath("maps")
+            .appendPath("search")
+            .appendQueryParameter("api", "1")
+            .appendQueryParameter("query", search)
+            .build()
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+            .onFailure {
+                errorMessage = if (it is ActivityNotFoundException) {
+                    "No hay una aplicación disponible para abrir la búsqueda externa."
+                } else {
+                    "No se pudo abrir la búsqueda externa. Puedes intentarlo de nuevo."
+                }
+            }
+    }
+
     fun findNearby() {
+        if (!SupportPlacesRepository.publicSearchEnabled) {
+            errorMessage = null
+            openExternalSearch("")
+            return
+        }
         val hasPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
         if (hasPermission) locate() else permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
     }
@@ -141,6 +181,11 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
     fun searchManual() {
         if (query.isBlank()) {
             errorMessage = "Escribe una ciudad, barrio o código postal."
+            return
+        }
+        if (!SupportPlacesRepository.publicSearchEnabled) {
+            errorMessage = null
+            openExternalSearch(query)
             return
         }
         isLoading = true
@@ -185,14 +230,18 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
             Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("Sobre tu ubicación", style = MaterialTheme.typography.titleSmall, color = AnclaColors.Ink, fontWeight = FontWeight.Bold)
                 Text(
-                    "Solo se pide ubicación aproximada al tocar «Buscar cerca de mí». La búsqueda manual envía el texto a Nominatim; para localizar recursos, las coordenadas aproximadas y el radio consultado pueden enviarse a directorios públicos de lugares. Estos servicios reciben esas peticiones; la app no guarda tu ubicación.",
+                    if (SupportPlacesRepository.publicSearchEnabled) {
+                        "Solo se pide ubicación aproximada al tocar «Buscar cerca de mí». La búsqueda manual envía el texto a Nominatim; para localizar recursos, las coordenadas aproximadas y el radio consultado pueden enviarse a directorios públicos de lugares. La app no guarda tu ubicación."
+                    } else {
+                        "El directorio automático está pausado mientras se revisan las condiciones y límites de los proveedores. Si abres Google Maps, sales de Ancla y Google recibe el texto de búsqueda. Ancla no comparte tu plan, contactos ni notas, y no solicita tu ubicación para esta búsqueda."
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = AnclaColors.Ink,
                 )
             }
         }
 
-        Card(
+        if (SupportPlacesRepository.publicSearchEnabled) Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = AnclaColors.Surface),
             shape = RoundedCornerShape(18.dp),
@@ -232,7 +281,9 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
             singleLine = true,
             shape = RoundedCornerShape(17.dp),
             trailingIcon = {
-                TextButton(onClick = ::searchManual, enabled = !isLoading) { Text("Buscar", color = AnclaColors.Teal) }
+                TextButton(onClick = ::searchManual, enabled = !isLoading) {
+                    Text(if (SupportPlacesRepository.publicSearchEnabled) "Buscar" else "Abrir Maps", color = AnclaColors.Teal)
+                }
             },
         )
         Button(
@@ -240,8 +291,10 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(18.dp),
             enabled = !isLoading,
-        ) { Text("◎    Buscar cerca de mí", fontWeight = FontWeight.SemiBold) }
-        if (permissionDenied) {
+        ) {
+            Text(if (SupportPlacesRepository.publicSearchEnabled) "◎    Buscar cerca de mí" else "◎    Abrir Maps cerca de mí", fontWeight = FontWeight.SemiBold)
+        }
+        if (permissionDenied && SupportPlacesRepository.publicSearchEnabled) {
             Text("Puedes seguir sin permiso: busca una ciudad o barrio arriba.", color = AnclaColors.MutedInk, style = MaterialTheme.typography.bodySmall)
         }
 
@@ -307,8 +360,18 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
                     verticalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
                     Text("♡", fontSize = 42.sp, color = AnclaColors.Teal)
-                    Text("Tu red de apoyo está cerca", fontWeight = FontWeight.SemiBold, color = AnclaColors.Ink)
-                    Text("Busca una ciudad o usa tu ubicación para ver centros y profesionales.", color = AnclaColors.MutedInk, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                    Text(
+                        if (SupportPlacesRepository.publicSearchEnabled) "Tu red de apoyo está cerca" else "Abre una búsqueda externa",
+                        fontWeight = FontWeight.SemiBold,
+                        color = AnclaColors.Ink,
+                    )
+                    Text(
+                        if (SupportPlacesRepository.publicSearchEnabled) "Busca una ciudad o usa tu ubicación para ver centros y profesionales."
+                        else "Puedes buscar por localidad o pedirle a Google Maps que busque cerca de ti. La búsqueda sale de Ancla solo al tocar el botón.",
+                        color = AnclaColors.MutedInk,
+                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = TextAlign.Center,
+                    )
                 }
             }
         }

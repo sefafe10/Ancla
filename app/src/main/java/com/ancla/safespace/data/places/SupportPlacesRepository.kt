@@ -31,6 +31,9 @@ data class SupportPlace(
 
 /** Directorio a petición del usuario. No mantiene seguimiento ni consulta de fondo. */
 object SupportPlacesRepository {
+    /** External public directory APIs remain disabled until their aggregate usage and switching requirements are met. */
+    const val publicSearchEnabled = false
+
     private const val USER_AGENT = "AnclaAndroid/0.2.0 (support-place-search)"
     private const val NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
     private const val PHOTON_URL = "https://photon.komoot.io/api/"
@@ -43,6 +46,7 @@ object SupportPlacesRepository {
     private var lastNominatimAt = 0L
 
     suspend fun geocode(address: String): GeoPoint = withContext(Dispatchers.IO) {
+        check(publicSearchEnabled) { "La búsqueda automática del directorio está temporalmente pausada." }
         require(address.isNotBlank()) { "Escribe una localidad o dirección." }
         nominatimMutex.withLock {
             val remainingWait = 1_000L - (System.currentTimeMillis() - lastNominatimAt)
@@ -61,6 +65,7 @@ object SupportPlacesRepository {
     }
 
     suspend fun findNearby(point: GeoPoint, radiusMeters: Int): List<SupportPlace> = withContext(Dispatchers.IO) {
+        check(publicSearchEnabled) { "La búsqueda automática del directorio está temporalmente pausada." }
         require(radiusMeters in 1_000..20_000) { "El radio debe estar entre 1 y 20 km." }
         val lat = String.format(Locale.US, "%.5f", point.latitude)
         val lon = String.format(Locale.US, "%.5f", point.longitude)
