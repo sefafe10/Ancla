@@ -133,18 +133,23 @@ fun AnclaApp() {
     var loaded by remember { mutableStateOf(false) }
     var showCrisis by remember { mutableStateOf(false) }
     var saveError by remember { mutableStateOf<String?>(null) }
+    var dataLoadFailed by remember { mutableStateOf(false) }
     var selectedMoodDraft by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(store) {
         runCatching { store.load() }
             .onSuccess { userData = it; screen = if (it.countryCode.isBlank()) Screen.ONBOARDING else Screen.HOME }
-            .onFailure { saveError = "No se pudieron leer los datos cifrados. Puedes volver a configurar la app." }
+            .onFailure { dataLoadFailed = true; saveError = "No se pudieron leer los datos cifrados. Tus datos anteriores no se han sobrescrito." }
         loaded = true
     }
 
     BackHandler(enabled = screen != Screen.HOME && screen != Screen.ONBOARDING) { screen = Screen.HOME }
 
     fun persist(data: UserData, next: Screen? = null) {
+        if (dataLoadFailed) {
+            saveError = "Antes de continuar, vuelve a intentar abrir los datos o elige borrarlos explícitamente."
+            return
+        }
         scope.launch {
             runCatching { store.save(data) }
                 .onSuccess { userData = data; if (next != null) screen = next; saveError = null }
@@ -201,10 +206,8 @@ fun AnclaApp() {
                             if (screen !in listOf(Screen.ONBOARDING, Screen.HOME)) {
                                 TextButton(onClick = { screen = Screen.HOME }) { Text("Inicio", color = AnclaColors.Teal) }
                             }
-                            if (screen != Screen.ONBOARDING) {
-                                TextButton(onClick = { showCrisis = true }) {
-                                    Text("Ayuda ahora", color = AnclaColors.Rose, fontWeight = FontWeight.SemiBold)
-                                }
+                            TextButton(onClick = { showCrisis = true }) {
+                                Text("Ayuda ahora", color = AnclaColors.Rose, fontWeight = FontWeight.SemiBold)
                             }
                         },
                     )
@@ -223,6 +226,7 @@ fun AnclaApp() {
                             initial = userData,
                             modifier = Modifier.padding(padding),
                             onContinue = { persist(it, Screen.HOME) },
+                            onSkip = { persist(userData.copy(countryCode = "UNSET", customNumber = "", customEmergencyNumber = ""), Screen.HOME) },
                         )
                         Screen.HOME -> HomeScreen(
                             modifier = Modifier.padding(padding),
@@ -257,6 +261,13 @@ fun AnclaApp() {
                             onGrounding = { screen = Screen.GROUNDING }, onRelax = { screen = Screen.RELAX }, onMindful = { screen = Screen.MINDFUL },
                             onGoals = { screen = Screen.GOALS }, onResources = { screen = Screen.RESOURCES },
                             onSaveContact = { updated -> persist(userData.copy(supportContacts = updated)) },
+                            onEraseData = {
+                                scope.launch {
+                                    runCatching { store.clear() }
+                                        .onSuccess { userData = UserData(); screen = Screen.ONBOARDING; saveError = null; dataLoadFailed = false; showCrisis = false }
+                                        .onFailure { saveError = "No se pudieron eliminar todos los datos locales. Inténtalo de nuevo." }
+                                }
+                            },
                         )
                         Screen.RELAX -> GuidedPracticeScreen("Relajación muscular suave", "Puedes saltarte cualquier zona y parar si algo te incomoda.", listOf("Acomódate y nota el apoyo de tu cuerpo.", "Tensa suavemente las manos durante unos segundos; después suéltalas.", "Sube los hombros con suavidad y deja que bajen.", "Aprieta ligeramente los pies y relájalos.", "Observa cómo te sientes ahora, sin tener que cambiar nada."), Modifier.padding(padding), onFinish = { screen = Screen.HOME })
                         Screen.MINDFUL -> GuidedPracticeScreen("Pausa de atención plena", "No necesitas dejar la mente en blanco.", listOf("Haz una pausa y nota dónde estás.", "Siente el contacto de tus pies con el suelo.", "Escucha tres sonidos, cercanos o lejanos.", "Observa un pensamiento como algo que pasa por tu mente.", "Elige una pequeña acción que te cuide ahora."), Modifier.padding(padding), onFinish = { screen = Screen.HOME })
@@ -274,10 +285,29 @@ fun AnclaApp() {
             }
             saveError?.let { message ->
                 AlertDialog(
-                    onDismissRequest = { saveError = null },
-                    title = { Text("No se pudo completar") },
+                    onDismissRequest = { if (!dataLoadFailed) saveError = null },
+                    title = { Text(if (dataLoadFailed) "No se pudieron abrir los datos" else "No se pudo completar") },
                     text = { Text(message) },
-                    confirmButton = { TextButton(onClick = { saveError = null }) { Text("Entendido") } },
+                    confirmButton = {
+                        if (dataLoadFailed) {
+                            TextButton(onClick = {
+                                scope.launch {
+                                    runCatching { store.load() }
+                                        .onSuccess { userData = it; screen = if (it.countryCode.isBlank()) Screen.ONBOARDING else Screen.HOME; dataLoadFailed = false; saveError = null }
+                                        .onFailure { saveError = "Los datos siguen sin poder abrirse. No se han modificado." }
+                                }
+                            }) { Text("Volver a intentar") }
+                        } else TextButton(onClick = { saveError = null }) { Text("Entendido") }
+                    },
+                    dismissButton = if (dataLoadFailed) ({
+                        TextButton(onClick = {
+                            scope.launch {
+                                runCatching { store.clear() }
+                                    .onSuccess { userData = UserData(); screen = Screen.ONBOARDING; dataLoadFailed = false; saveError = null }
+                                    .onFailure { saveError = "No se pudieron eliminar los datos. No continúes hasta volver a intentarlo." }
+                            }
+                        }) { Text("Borrar datos y empezar de nuevo") }
+                    }) else null,
                 )
             }
             if (showCrisis) {
@@ -286,6 +316,7 @@ fun AnclaApp() {
                     contacts = userData.supportContacts,
                     onDismiss = { showCrisis = false },
                     onOpenPlan = { showCrisis = false; screen = Screen.PLAN },
+                    onOpenSetup = { showCrisis = false; screen = Screen.ONBOARDING },
                 )
             }
         }
@@ -294,14 +325,15 @@ fun AnclaApp() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun OnboardingScreen(initial: UserData, modifier: Modifier, onContinue: (UserData) -> Unit) {
-    var selectedCode by remember { mutableStateOf(initial.countryCode.ifBlank { "ES" }) }
+private fun OnboardingScreen(initial: UserData, modifier: Modifier, onContinue: (UserData) -> Unit, onSkip: () -> Unit) {
+    var selectedCode by remember { mutableStateOf(initial.countryCode.ifBlank { "UNSET" }) }
     var customNumber by remember { mutableStateOf(initial.customNumber) }
     var customEmergency by remember { mutableStateOf(initial.customEmergencyNumber) }
     var expanded by remember { mutableStateOf(false) }
     var inputError by remember { mutableStateOf(false) }
-    val selected = EmergencyHotlines.countries.find { it.code == selectedCode } ?: EmergencyHotlines.custom
-    val isCustom = selected.code == "OT"
+    val selected = EmergencyHotlines.countries.find { it.code == selectedCode }
+        ?: if (selectedCode == "OT") EmergencyHotlines.custom else EmergencyHotlines.unconfigured
+    val isCustom = selectedCode == "OT"
 
     Column(
         modifier.fillMaxSize().background(
@@ -315,7 +347,7 @@ private fun OnboardingScreen(initial: UserData, modifier: Modifier, onContinue: 
         )
         Text("Empecemos por lo esencial", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         InfoCard("Tu espacio, a tu ritmo", "Tus datos se guardan cifrados en este dispositivo. Puedes cambiar estas opciones más adelante.", AnclaColors.TealTint, "✦")
-        MascotMessageCard("¡Hola! Soy Anclita", "Cuando elijas tu país, busco tu línea de apoyo. Mientras, practico una voltereta.", MascotMood.GREETING)
+        MascotMessageCard("¡Hola! Soy Anclita", "Elige tu país para ver recursos verificados, o continúa sin configurarlos. Mientras, practico una voltereta.", MascotMood.GREETING)
         ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
             OutlinedTextField(
                 value = selected.country,
@@ -327,7 +359,7 @@ private fun OnboardingScreen(initial: UserData, modifier: Modifier, onContinue: 
                 shape = RoundedCornerShape(18.dp),
             )
             ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                (EmergencyHotlines.countries + EmergencyHotlines.custom).forEach { country ->
+                (listOf(EmergencyHotlines.unconfigured) + EmergencyHotlines.countries + EmergencyHotlines.custom).forEach { country ->
                     DropdownMenuItem(
                         text = { Text(country.country) },
                         onClick = { selectedCode = country.code; expanded = false; inputError = false },
@@ -336,6 +368,7 @@ private fun OnboardingScreen(initial: UserData, modifier: Modifier, onContinue: 
             }
         }
         if (isCustom) {
+            Text("Ancla no puede comprobar los números introducidos manualmente. Verifica su cobertura y vigencia con una fuente local de confianza.", style = MaterialTheme.typography.bodySmall, color = AnclaColors.MutedInk)
             OutlinedTextField(
                 value = customNumber,
                 onValueChange = { customNumber = it; inputError = false },
@@ -352,11 +385,16 @@ private fun OnboardingScreen(initial: UserData, modifier: Modifier, onContinue: 
                 modifier = Modifier.fillMaxWidth(),
                 isError = inputError && customEmergency.isBlank(),
             )
+        } else if (selectedCode == "UNSET") {
+            InfoCard("Recursos sin configurar", "No mostraremos teléfonos de otro país. Puedes elegirlos más tarde en Ayuda ahora.", AnclaColors.GoldTint, "✦")
         } else {
             InfoCard("Línea de apoyo", "${selected.service}  ·  ${selected.number}", AnclaColors.TealTint, "♡")
             InfoCard("Emergencias", selected.emergencyNumber, AnclaColors.GoldTint, "✦")
         }
         Text("Si existe peligro inmediato, contacta con emergencias locales o acude a urgencias. Esta app no sustituye a un profesional.", style = MaterialTheme.typography.bodySmall, color = AnclaColors.MutedInk)
+        TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth()) {
+            Text("Omitir por ahora y completar más tarde", color = AnclaColors.Teal)
+        }
         Button(
             onClick = {
                 if (isCustom && (customNumber.isBlank() || customEmergency.isBlank())) inputError = true
@@ -451,7 +489,7 @@ private fun HomeScreen(
 }
 
 @Composable
-private fun CrisisDialog(userData: UserData, contacts: List<SupportContact>, onDismiss: () -> Unit, onOpenPlan: () -> Unit) {
+private fun CrisisDialog(userData: UserData, contacts: List<SupportContact>, onDismiss: () -> Unit, onOpenPlan: () -> Unit, onOpenSetup: () -> Unit) {
     val context = LocalContext.current
     val selected = EmergencyHotlines.countries.find { it.code == userData.countryCode }
     val hotlineNumber = if (selected == null) userData.customNumber else selected.number
@@ -461,10 +499,23 @@ private fun CrisisDialog(userData: UserData, contacts: List<SupportContact>, onD
         title = { Text("No tienes que pasar esto a solas") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Si estás en peligro inmediato, llama a emergencias. También puedes contactar con la línea de apoyo.")
-                Text("Emergencias: $emergencyNumber", fontWeight = FontWeight.SemiBold)
-                Text("Línea de apoyo: $hotlineNumber", fontWeight = FontWeight.SemiBold)
-                if (selected?.sourceUrl?.isNotBlank() == true) Text("Servicio nacional de ${selected.country}", style = MaterialTheme.typography.bodySmall)
+                Text("Si estás en peligro inmediato, contacta con emergencias locales. Ancla no puede enviar ayuda ni sustituye la atención profesional.")
+                if (emergencyNumber.isNotBlank()) Text("Emergencias: $emergencyNumber", fontWeight = FontWeight.SemiBold)
+                if (hotlineNumber.isNotBlank()) Text("Línea de apoyo: $hotlineNumber", fontWeight = FontWeight.SemiBold)
+                if (emergencyNumber.isBlank() || hotlineNumber.isBlank()) {
+                    Text("Aún no has configurado un número para este país. No mostramos uno por defecto para evitar darte un dato equivocado.", color = AnclaColors.MutedInk)
+                }
+                if (selected?.sourceUrl?.isNotBlank() == true) {
+                    Text("Apoyo: ${selected.supportScope}. Emergencias: ${selected.emergencyScope}. Revisado el ${selected.reviewedOn}.", style = MaterialTheme.typography.bodySmall, color = AnclaColors.MutedInk)
+                    TextButton(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(selected.sourceUrl))) } }) {
+                        Text("Fuente oficial de apoyo ↗")
+                    }
+                    TextButton(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(selected.emergencySourceUrl))) } }) {
+                        Text("Fuente oficial de emergencias ↗")
+                    }
+                } else if (userData.countryCode == "OT" && hotlineNumber.isNotBlank()) {
+                    Text("Número añadido manualmente; Ancla no ha verificado su cobertura ni vigencia.", style = MaterialTheme.typography.bodySmall, color = AnclaColors.MutedInk)
+                }
                 if (contacts.isNotEmpty()) {
                     HorizontalDivider()
                     Text("Personas de confianza", fontWeight = FontWeight.SemiBold)
@@ -479,7 +530,8 @@ private fun CrisisDialog(userData: UserData, contacts: List<SupportContact>, onD
         },
         confirmButton = {
             Column(horizontalAlignment = Alignment.End) {
-                Button(onClick = { dial(context, emergencyNumber) }) { Text("Llamar a emergencias") }
+                if (emergencyNumber.isNotBlank()) Button(onClick = { dial(context, emergencyNumber) }) { Text("Llamar a emergencias") }
+                else TextButton(onClick = onOpenSetup) { Text("Elegir país o configurar emergencias") }
                 TextButton(onClick = { dial(context, hotlineNumber) }, enabled = hotlineNumber.isNotBlank()) { Text("Llamar a la línea de apoyo") }
                 TextButton(onClick = onOpenPlan) { Text("Abrir mi plan de seguridad") }
                 TextButton(onClick = onDismiss) { Text("Cerrar") }
@@ -639,11 +691,13 @@ private fun SupportHubScreen(
     contacts: List<SupportContact>, modifier: Modifier, onPlan: () -> Unit, onMap: () -> Unit,
     onBreathing: () -> Unit, onGrounding: () -> Unit, onRelax: () -> Unit, onMindful: () -> Unit,
     onGoals: () -> Unit, onResources: () -> Unit, onSaveContact: (List<SupportContact>) -> Unit,
+    onEraseData: () -> Unit,
 ) {
     val context = LocalContext.current
     var name by remember { mutableStateOf("") }; var phone by remember { mutableStateOf("") }
     var markFavorite by remember { mutableStateOf(false) }
     var editingContactId by remember { mutableStateOf<String?>(null) }
+    var showEraseConfirmation by remember { mutableStateOf(false) }
     Column(modifier.fillMaxSize().background(AnclaColors.Canvas).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         WelcomeBanner("Mi red de apoyo", "Personas y recursos que puedes elegir contactar.")
         Text("Contactos de confianza", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -711,6 +765,23 @@ private fun SupportHubScreen(
         ActionCard("Pausa de atención plena", "Un ejercicio breve y flexible.", "◉", AnclaColors.LilacTint, AnclaColors.Lilac, onMindful)
         ActionCard("Pequeños pasos", "Ideas voluntarias, sin rachas.", "☀", AnclaColors.GoldTint, Color(0xFF9B772F), onGoals)
         ActionCard("Biblioteca de recursos", "Información y enlaces de fuentes públicas.", "▤", AnclaColors.PeachTint, Color(0xFF9B5C3D), onResources)
+        HorizontalDivider()
+        TextButton(onClick = { showEraseConfirmation = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("Eliminar mis datos guardados", color = AnclaColors.Rose)
+        }
+    }
+    if (showEraseConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showEraseConfirmation = false },
+            title = { Text("¿Eliminar tus datos de este dispositivo?") },
+            text = { Text("Se borrarán el plan, contactos, diario, registros emocionales y preferencias guardados localmente. La acción no se puede deshacer. Los recursos de ayuda seguirán disponibles.") },
+            confirmButton = {
+                TextButton(onClick = { showEraseConfirmation = false; onEraseData() }) {
+                    Text("Eliminar datos", color = AnclaColors.Rose)
+                }
+            },
+            dismissButton = { TextButton(onClick = { showEraseConfirmation = false }) { Text("Cancelar") } },
+        )
     }
 }
 

@@ -143,6 +143,13 @@ class SecureStore(private val context: Context) {
         }
     }
 
+    /** Removes this app's encrypted user block and its Android Keystore key. */
+    suspend fun clear() {
+        context.secureDataStore.edit { preferences -> preferences.remove(dataKey) }
+        val keyStore = KeyStore.getInstance(ANDROID_KEY_STORE).apply { load(null) }
+        if (keyStore.containsAlias(KEY_ALIAS)) keyStore.deleteEntry(KEY_ALIAS)
+    }
+
     private fun encrypt(value: String): ByteArray {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
