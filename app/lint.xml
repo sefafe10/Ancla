@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- local.properties is generated per developer machine and is ignored by git. -->
+    <issue id="PropertyEscape" severity="ignore" />
+</lint>
