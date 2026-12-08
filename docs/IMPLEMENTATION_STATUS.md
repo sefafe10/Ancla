@@ -1,0 +1,58 @@
+# Estado de implementación de Ancla
+
+Revisión de trabajo: 8 de diciembre de 2026. Este documento describe el repositorio local; no es una declaración de preparación para producción.
+
+## Resultado de auditoría
+
+- Android nativo: Kotlin, Jetpack Compose, un módulo `app`, Android SDK 36 y JDK 17.
+- Almacenamiento local: un bloque JSON cifrado con AES-GCM; clave en Android Keystore. No hay cuentas ni backend de Ancla.
+- Permisos observados: Internet y ubicación aproximada. No se declaran llamada directa, SMS, libreta de contactos ni ubicación en segundo plano.
+- Ayuda: acceso persistente a «Ayuda ahora», `ACTION_DIAL`, recursos disponibles antes de completar el onboarding y opción para omitirlo.
+- Datos: los errores al descifrar bloquean el guardado para proteger el bloque anterior; hay acción explícita para borrar datos locales.
+- Actividades existentes: plan personal, registro del ánimo, evolución, diario, contactos, respiración, grounding, relajación, atención plena, pequeños pasos y recursos.
+- Directorio: búsqueda a proveedores públicos pausada hasta resolver cumplimiento de condiciones y límites agregados. La pantalla inicia una búsqueda explícita en Google Maps; no promete resultados, radio aplicado ni datos verificados por Ancla.
+- Se incorporaron tres pruebas unitarias de recursos territoriales; `testDebugUnitTest` las ejecuta correctamente.
+- No se encontró licencia, contacto de soporte público ni archivo de logo original adjunto en el repositorio. La web y marca quedan provisionales.
+
+## Prioridades
+
+| Área | Estado | Pendiente / condición |
+|---|---|---|
+| P0 ayuda urgente y onboarding | Implementado parcialmente | Verificar enlaces y recursos con profesionales y en territorios objetivo; pruebas con dispositivos reales |
+| P0 privacidad local | AES-GCM y Keystore existentes; borrado explícito añadido | Revisión independiente de seguridad y pruebas de migración/recuperación |
+| P0 directorio | Proveedores públicos desactivados; alternativa externa manual | Diseñar servicio compatible con políticas, caché y límite por aplicación antes de reactivar búsqueda interna |
+| P0 accesibilidad | Controles semánticos Compose y etiquetas visibles existentes | Auditoría completa TalkBack, tamaño de texto, contraste y navegación por teclado pendiente |
+| P0 compilación | `assembleDebug` realizado | Reproducir en instalación limpia y completar matriz de aceptación |
+| P0 pruebas | Comandos documentados en `docs/RELEASE_CHECKLIST.md` | Las pruebas de emulador/dispositivo real deben completarse antes de distribución |
+| P0 web | Sitio estático y configuración Firebase preparados | Dominio, titularidad, textos legales y publicación no configurados |
+| P1 crisis | Ayuda global, plan, llamada manual y herramientas accesibles | Refugio, acceso rápido/widget, voz opcional y pruebas dedicadas pendientes |
+| P1 contenido | Fuentes enlazadas y carácter educativo indicado | Revisión por psicología/psiquiatría y usuarios con experiencia vivida pendiente |
+| P2 institucional | Propuesta ética en documento | Sin marca blanca activa, acuerdos, ventas ni acceso a datos |
+| P3 expansión | Pospuesta | Depende de validación, necesidades y recursos verificados |
+
+## Verificación ejecutada para esta entrega
+
+- `./gradlew.bat testDebugUnitTest lintDebug assembleDebug`: correcto con Gradle Wrapper 8.14.8.
+- Tests: 3 correctos; validan configuración, fuentes y el estado de país no configurado.
+- Lint: correcto; quedan avisos de dependencias/API por revisar, no errores.
+- Emulador Android API 36: instalación y apertura correctas; onboarding limpio, selector de país y «Ayuda ahora» antes de configuración comprobados; al elegir España se ven 024 y 112.
+- Logcat revisado tras la prueba; no se observó `FATAL EXCEPTION` de la app.
+- No se hicieron pruebas de lectores de pantalla, accesibilidad completa, funcionamiento de llamadas reales ni establecimiento de Google Maps.
+- APK debug de verificación: `app/build/outputs/apk/debug/app-debug.apk` (artefacto local ignorado por Git; no distribuir).
+
+## Decisiones de seguridad
+
+1. No mostrar un número por defecto para un país desconocido; la ayuda abre configuración y permite elegir/omitir.
+2. No hacer llamadas desde la app: el marcador se abre para que la persona decida.
+3. No consultar proveedores abiertos de directorios hasta asegurar límites de uso agregados y posibilidad de cambio. El destino externo solo se abre tras acción explícita y recibe la búsqueda introducida en ese servicio.
+4. No publicar, firmar APK de release ni habilitar costes de Firebase.
+5. El logotipo referido por el prompt no está entre los recursos disponibles en este entorno. Se usa el SVG/vector actual como aproximación temporal.
+
+## Bloqueos externos
+
+- Validación clínica y territorial con profesionales y personas usuarias.
+- Revisión jurídica de privacidad, regulación sanitaria, menores, textos y responsabilidad.
+- Revisión de seguridad independiente, pruebas reales de dispositivo y prueba de actualización.
+- APK release con firma de producción custodiada por Sergio; no se ha creado ni usado esa clave.
+- Identidad del proyecto Firebase, dominio, contacto de soporte y publicación autorizada.
+- Revisar vigencia de fuentes, condiciones de servicios y requisitos de Android antes de distribución.

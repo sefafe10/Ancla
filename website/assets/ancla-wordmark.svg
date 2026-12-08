@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 82" role="img" aria-labelledby="title">
+  <title id="title">Ancla, un respiro a la vez</title>
+  <rect x="1" y="1" width="80" height="80" rx="25" fill="#283B3A"/>
+  <circle cx="41" cy="22" r="7" fill="none" stroke="#B9D9CC" stroke-width="4"/>
+  <path d="M41 29v28M28 40h26M41 57c-10 0-18-7-19-16l-7-3m7 3v8m0-8 7 2m12 14c10 0 18-7 19-16l7-3m-7 3v8m0-8-7 2M21 68c7-4 13-4 20 0s13 4 20 0" fill="none" stroke="#B9D9CC" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+  <text x="101" y="47" fill="#283B3A" font-family="system-ui,sans-serif" font-size="37" font-weight="650">ancla.</text>
+  <text x="103" y="69" fill="#667572" font-family="system-ui,sans-serif" font-size="14">un respiro a la vez</text>
+</svg>
