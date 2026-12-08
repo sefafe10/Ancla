@@ -25,6 +25,7 @@ data class UserData(
     val safetyPlan: List<String> = List(6) { "" },
     val moodEntries: List<MoodEntry> = emptyList(),
     val journalEntries: List<JournalEntry> = emptyList(),
+    val refugeNotes: List<RefugeNote> = emptyList(),
     val supportContacts: List<SupportContact> = emptyList(),
     val completedGoals: List<String> = emptyList(),
 )
@@ -38,6 +39,7 @@ data class MoodEntry(
 )
 
 data class JournalEntry(val id: String, val createdAt: Long, val prompt: String, val text: String)
+data class RefugeNote(val id: String, val title: String, val text: String, val createdAt: Long)
 data class SupportContact(val name: String, val phone: String, val isFavorite: Boolean = false, val id: String = "")
 
 /** Persiste solo un bloque cifrado con AES-GCM; la clave permanece en Android Keystore. */
@@ -78,6 +80,18 @@ class SecureStore(private val context: Context) {
                 if (id.isNotBlank() && text.isNotBlank()) add(JournalEntry(id, item.optLong("createdAt"), item.optString("prompt", ""), text))
             }
         }
+        val refugeNotes = buildList {
+            val array = json.optJSONArray("refugeNotes") ?: return@buildList
+            for (index in 0 until array.length()) {
+                val item = array.optJSONObject(index) ?: continue
+                val id = item.optString("id", "")
+                val title = item.optString("title", "").trim()
+                val text = item.optString("text", "").trim()
+                if (id.isNotBlank() && title.isNotBlank() && text.isNotBlank()) {
+                    add(RefugeNote(id, title.take(60), text.take(1_000), item.optLong("createdAt", 0L)))
+                }
+            }
+        }.take(MAX_REFUGE_NOTES)
         val supportContacts = buildList {
             val array = json.optJSONArray("supportContacts") ?: return@buildList
             for (index in 0 until array.length()) {
@@ -99,6 +113,7 @@ class SecureStore(private val context: Context) {
             safetyPlan = plan,
             moodEntries = moodEntries,
             journalEntries = journalEntries,
+            refugeNotes = refugeNotes,
             supportContacts = supportContacts,
             completedGoals = json.optJSONArray("completedGoals")?.let { array -> List(array.length()) { array.optString(it) } }.orEmpty(),
         )
@@ -121,6 +136,11 @@ class SecureStore(private val context: Context) {
         val journalEntries = org.json.JSONArray().apply {
             data.journalEntries.forEach { put(JSONObject().put("id", it.id).put("createdAt", it.createdAt).put("prompt", it.prompt).put("text", it.text)) }
         }
+        val refugeNotes = org.json.JSONArray().apply {
+            data.refugeNotes.take(MAX_REFUGE_NOTES).forEach {
+                put(JSONObject().put("id", it.id).put("title", it.title.take(60)).put("text", it.text.take(1_000)).put("createdAt", it.createdAt))
+            }
+        }
         val supportContacts = org.json.JSONArray().apply {
             data.supportContacts.forEach {
                 put(JSONObject().put("id", it.id).put("name", it.name).put("phone", it.phone).put("favorite", it.isFavorite))
@@ -134,6 +154,7 @@ class SecureStore(private val context: Context) {
             .put("plan", plan)
             .put("moodEntries", moodEntries)
             .put("journalEntries", journalEntries)
+            .put("refugeNotes", refugeNotes)
             .put("supportContacts", supportContacts)
             .put("completedGoals", completedGoals)
             .toString()
@@ -186,6 +207,7 @@ class SecureStore(private val context: Context) {
     }
 
     private companion object {
+        const val MAX_REFUGE_NOTES = 20
         val MOOD_CODES = setOf("well", "okay", "low", "very_low")
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val ANDROID_KEY_STORE = "AndroidKeyStore"
