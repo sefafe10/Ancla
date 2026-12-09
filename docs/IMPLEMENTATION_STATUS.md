@@ -1,6 +1,6 @@
 # Estado de implementación de Ancla
 
-Revisión de trabajo: 8 de diciembre de 2026. Este documento describe el repositorio local; no es una declaración de preparación para producción.
+Revisión de trabajo: 10 de diciembre de 2026. Este documento describe el repositorio local; no es una declaración de preparación para producción.
 
 ## Resultado de auditoría
 
@@ -10,9 +10,9 @@ Revisión de trabajo: 8 de diciembre de 2026. Este documento describe el reposit
 - Ayuda: acceso persistente a «Ayuda ahora», `ACTION_DIAL`, recursos disponibles antes de completar el onboarding y opción para omitirlo.
 - Datos: los errores al descifrar bloquean el guardado para proteger el bloque anterior; hay acción explícita para borrar datos locales.
 - Actividades existentes: plan personal, registro del ánimo, evolución, diario, contactos, respiración, grounding, relajación, atención plena, pequeños pasos y recursos.
-- Directorio: búsqueda a proveedores públicos pausada hasta resolver cumplimiento de condiciones y límites agregados. La pantalla inicia una búsqueda explícita en Google Maps; no promete resultados, radio aplicado ni datos verificados por Ancla.
-- Se incorporaron tres pruebas unitarias de recursos territoriales; `testDebugUnitTest` las ejecuta correctamente.
-- No se encontró licencia, contacto de soporte público ni archivo de logo original adjunto en el repositorio. La web y marca quedan provisionales.
+- Directorio: búsqueda a proveedores públicos pausada hasta resolver cumplimiento de condiciones y límites agregados. La búsqueda externa usa la ruta oficial de Google Maps y conserva el radio elegido en el texto de consulta; Maps puede ignorar ese límite y Ancla no verifica resultados.
+- Se incorporaron pruebas unitarias de recursos territoriales y de construcción de la URL externa, con localidad y radio.
+- No se encontró licencia ni contacto de soporte público. Sergio proporcionó los logotipos oficiales en JPEG el 10/12/2026 y ya están en la app y la web.
 
 ## Prioridades
 
@@ -43,6 +43,7 @@ Revisión de trabajo: 8 de diciembre de 2026. Este documento describe el reposit
 - Logcat revisado tras la prueba; no se observó `FATAL EXCEPTION` de la app.
 - No se hicieron pruebas de lectores de pantalla, accesibilidad completa, funcionamiento de llamadas reales ni establecimiento de Google Maps.
 - APK debug de verificación: `app/build/outputs/apk/debug/app-debug.apk` (artefacto local ignorado por Git; no distribuir).
+- Para el cambio del 10/12/2026 se volvió a ejecutar compilación, lint y pruebas. El emulador quedó activo como proceso de sistema pero sin publicar su puerto ADB, por lo que la inspección visual de este cambio no pudo repetirse.
 
 ## Decisiones de seguridad
 
@@ -50,7 +51,7 @@ Revisión de trabajo: 8 de diciembre de 2026. Este documento describe el reposit
 2. No hacer llamadas desde la app: el marcador se abre para que la persona decida.
 3. No consultar proveedores abiertos de directorios hasta asegurar límites de uso agregados y posibilidad de cambio. El destino externo solo se abre tras acción explícita y recibe la búsqueda introducida en ese servicio.
 4. No publicar, firmar APK de release ni habilitar costes de Firebase.
-5. El logotipo referido por el prompt no está entre los recursos disponibles en este entorno. Se usa el SVG/vector actual como aproximación temporal.
+5. Se usan los archivos de logotipo proporcionados por Sergio para marca horizontal, app y web. La imagen JPG cuadrada sirve como favicon; los navegadores pueden escalarla según el contexto.
 
 ## Bloqueos externos
 

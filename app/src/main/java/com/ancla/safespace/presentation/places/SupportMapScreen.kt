@@ -49,6 +49,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import android.content.pm.PackageManager
@@ -145,19 +147,10 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
     }
 
     fun openExternalSearch(locality: String) {
-        val search = if (locality.isBlank()) {
-            "psicólogos y centros de salud mental cerca de mí"
-        } else {
-            "psicólogos y centros de salud mental en ${locality.trim()}"
-        }
-        val uri = Uri.Builder()
-            .scheme("https")
-            .authority("www.google.com")
-            .appendPath("maps")
-            .appendPath("search")
-            .appendQueryParameter("api", "1")
-            .appendQueryParameter("query", search)
-            .build()
+        val requestedRadius = radiusKm.roundToInt()
+        // Maps URLs use /maps/search/?api=1. The trailing slash is required by
+        // Google's documented route; omitting it can return a 404.
+        val uri = Uri.parse(buildSupportMapsSearchUrl(locality, requestedRadius))
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
             .onFailure {
                 errorMessage = if (it is ActivityNotFoundException) {
@@ -241,7 +234,7 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
             }
         }
 
-        if (SupportPlacesRepository.publicSearchEnabled) Card(
+        Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = AnclaColors.Surface),
             shape = RoundedCornerShape(18.dp),
@@ -263,7 +256,9 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
                     Text("1 km", style = MaterialTheme.typography.labelSmall, color = AnclaColors.MutedInk)
                     Text("20 km", style = MaterialTheme.typography.labelSmall, color = AnclaColors.MutedInk)
                 }
-                if (center == null) {
+                if (!SupportPlacesRepository.publicSearchEnabled) {
+                    Text("El radio se incluirá como referencia al abrir Google Maps. El proveedor externo puede aplicar sus propios filtros y no garantiza un límite exacto.", style = MaterialTheme.typography.bodySmall, color = AnclaColors.MutedInk)
+                } else if (center == null) {
                     Text("Este radio se aplicará en tu próxima búsqueda.", style = MaterialTheme.typography.bodySmall, color = AnclaColors.MutedInk)
                 } else if (activeRadiusKm != radiusKm.roundToInt()) {
                     TextButton(onClick = { center?.let(::searchPoint) }, enabled = !isLoading) {
@@ -383,6 +378,14 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(10.dp))
     }
+}
+
+internal fun buildSupportMapsSearchUrl(locality: String, radiusKm: Int): String {
+    val safeRadius = radiusKm.coerceIn(1, 20)
+    val area = locality.trim().ifBlank { "cerca de mí" }
+    val query = "psicólogos, centros de salud mental y apoyo comunitario en $area, radio de $safeRadius km"
+    val encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8.name()).replace("+", "%20")
+    return "https://www.google.com/maps/search/?api=1&query=$encodedQuery"
 }
 
 @Composable

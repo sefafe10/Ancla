@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -46,6 +47,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -84,6 +86,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -164,13 +168,39 @@ fun AnclaApp() {
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.background,
                 bottomBar = {
-                    if (screen !in listOf(Screen.ONBOARDING, Screen.CRISIS, Screen.MOOD, Screen.BREATHING, Screen.GROUNDING, Screen.RELAX, Screen.MINDFUL, Screen.PLAN, Screen.REFUGE, Screen.MAP, Screen.GOALS, Screen.RESOURCES)) {
-                        Row(Modifier.fillMaxWidth().background(Color.White).padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceAround) {
-                            listOf(Screen.HOME to "Inicio", Screen.PROGRESS to "Progreso", Screen.JOURNAL to "Diario", Screen.SUPPORT to "Apoyo").forEach { (destination, label) ->
-                                TextButton(onClick = { screen = destination }) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(when (destination) { Screen.HOME -> "⌂"; Screen.PROGRESS -> "▥"; Screen.JOURNAL -> "✎"; else -> "♡" }, fontSize = 19.sp, color = if (screen == destination) AnclaColors.Teal else AnclaColors.MutedInk)
-                                        Text(label, style = MaterialTheme.typography.labelSmall, color = if (screen == destination) AnclaColors.Teal else AnclaColors.MutedInk)
+                    if (screen !in listOf(Screen.ONBOARDING, Screen.CRISIS, Screen.MOOD, Screen.BREATHING, Screen.GROUNDING, Screen.RELAX, Screen.MINDFUL, Screen.PLAN, Screen.REFUGE, Screen.GOALS, Screen.RESOURCES)) {
+                        Box(
+                            Modifier.fillMaxWidth().background(AnclaColors.Canvas)
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                                .navigationBarsPadding(),
+                        ) {
+                            Row(
+                                Modifier.fillMaxWidth().height(64.dp)
+                                    .shadow(12.dp, RoundedCornerShape(34.dp))
+                                    .clip(RoundedCornerShape(34.dp))
+                                    .background(Color(0xFF082833))
+                                    .padding(horizontal = 7.dp, vertical = 6.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                listOf(
+                                    Screen.HOME to ("Inicio" to "⌂"),
+                                    Screen.PROGRESS to ("Progreso" to "▥"),
+                                    Screen.MAP to ("Buscar" to "⌕"),
+                                    Screen.JOURNAL to ("Diario" to "✎"),
+                                    Screen.SUPPORT to ("Apoyo" to "♡"),
+                                ).forEach { (destination, item) ->
+                                    val (label, icon) = item
+                                    val selected = screen == destination
+                                    Box(
+                                        Modifier.weight(1f).fillMaxHeight()
+                                            .clip(RoundedCornerShape(28.dp))
+                                            .background(if (selected) Color.White.copy(alpha = 0.13f) else Color.Transparent)
+                                            .toggleable(value = selected, onValueChange = { screen = destination }, role = Role.Tab)
+                                            .semantics { contentDescription = label },
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(icon, fontSize = 25.sp, color = if (selected) Color(0xFF90E9D7) else Color.White)
                                     }
                                 }
                             }
@@ -184,23 +214,12 @@ fun AnclaApp() {
                             titleContentColor = MaterialTheme.colorScheme.onBackground,
                         ),
                         title = {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Box(
-                                    Modifier.size(34.dp).clip(CircleShape)
-                                        .background(Brush.linearGradient(listOf(AnclaColors.Teal, Color(0xFF77A88B))), CircleShape),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Image(
-                                        painter = painterResource(com.ancla.safespace.R.drawable.ic_ancla_logo),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(25.dp),
-                                    )
-                                }
-                                Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                                    Text("ancla", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                                    Text("un respiro a la vez", color = AnclaColors.MutedInk, style = MaterialTheme.typography.labelSmall)
-                                }
-                            }
+                            Image(
+                                painter = painterResource(com.ancla.safespace.R.drawable.ancla_logo_wordmark),
+                                contentDescription = "Ancla",
+                                modifier = Modifier.width(92.dp).height(46.dp).clip(RoundedCornerShape(9.dp)),
+                                contentScale = ContentScale.Fit,
+                            )
                         },
                         actions = {
                             if (screen !in listOf(Screen.ONBOARDING, Screen.HOME)) {
