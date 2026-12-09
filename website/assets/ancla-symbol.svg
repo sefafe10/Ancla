@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-labelledby="title">
-  <title id="title">Símbolo provisional de Ancla</title>
-  <circle cx="54" cy="22" r="8" fill="none" stroke="#B9D9CC" stroke-width="5"/>
-  <path d="M54 31v41M36 46h36M54 72c-14 0-24-9-25-21l-9-4m9 4v10m0-10 9 2m16 21c14 0 24-9 25-21l9-4m-9 4v10m0-10-9 2" fill="none" stroke="#B9D9CC" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
-  <path d="M29 85c7-4 14-4 21 0s14 4 21 0c3-2 6-3 9-3" fill="none" stroke="#B9D9CC" stroke-linecap="round" stroke-width="3"/>
-</svg>

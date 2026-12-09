@@ -1,25 +1,27 @@
 # Guía provisional de identidad visual
 
-El prompt cita un logotipo original aportado por Sergio, pero ese archivo fuente no está disponible en el repositorio ni entre los adjuntos accesibles de esta tarea. Por ello, esta guía es temporal y utiliza como referencia el vector actual `ic_ancla_logo.xml`; debe ajustarse al recibir el original. No se afirma que la marca existente sea idéntica al diseño citado.
+El 10 de diciembre de 2026 Sergio proporcionó el símbolo y el logotipo horizontal oficiales. Estos JPEG se han incorporado como recursos originales, sin redibujarlos.
 
 ## Versiones en el repositorio
 
-- App: símbolo de ancla vectorial actual, `ic_ancla_logo.xml` y `ic_ancla_foreground.xml`.
-- Web: símbolo vectorial derivado en `website/assets/ancla-symbol.svg` y logotipo horizontal `website/assets/ancla-wordmark.svg`.
-- El icono Android adaptativo conserva el símbolo en su zona segura y recursos monocromáticos existentes.
+- App: `app/src/main/res/drawable-nodpi/ancla_logo_symbol.jpg` para el icono adaptativo y `ancla_logo_wordmark.jpg` en la cabecera.
+- Web: `website/assets/ancla-symbol.jpg` y `website/assets/ancla-wordmark.jpg`.
+- El icono adaptativo usa el símbolo sin texto sobre fondo oscuro; el logotipo horizontal se usa donde hay espacio suficiente.
 
 ## Paleta aproximada
 
 | Uso | Color |
 |---|---|
-| Fondo cálido | `#FFF9F1` |
+| Fondo de marca | `#082833` (aproximado al JPEG) |
+| Fondo cálido de la app | `#FFF9F1` |
 | Azul verdoso oscuro / texto | `#283B3A` |
 | Teal principal | `#3D786B` |
 | Teal claro | `#B9D9CC` |
+| Menta del logotipo | `#90E9D7` (aproximado al JPEG) |
 | Acento cálido | `#E5B75F` |
 | Superficie | `#FFFEFC` |
 
-Son valores del tema/vector actual, no extracción medida del logo original.
+El JPEG tiene compresión con pequeñas variaciones; los dos valores del logotipo son muestras aproximadas, no valores vectoriales oficiales.
 
 ## Uso
 
@@ -32,4 +34,4 @@ Son valores del tema/vector actual, no extracción medida del logo original.
 
 ## Pendiente
 
-Reemplazar esta derivación por variantes comparadas con el original oficial, exportar PNG/favicons necesarios y validar la identidad con Sergio antes de cualquier campaña o publicación.
+Preparar una variante favicon ampliamente compatible y revisar legibilidad de la marca en modo oscuro y en iconos en varios launchers antes de distribuir.

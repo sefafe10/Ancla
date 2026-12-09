@@ -34,4 +34,4 @@ El borrador está en `website/`. No está publicado. Firebase Hosting solo está
 
 ## Marca y licencia
 
-La guía de identidad es provisional porque el archivo original de marca citado en el prompt no se encuentra disponible en este entorno. No se añade ni modifica una licencia; debe definirse antes de distribución.
+La app y la web usan los logotipos originales proporcionados por Sergio en `app/src/main/res/drawable-nodpi/` y `website/assets/`. No se añade ni modifica una licencia; debe definirse antes de distribución.
