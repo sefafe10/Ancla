@@ -1,7 +1,6 @@
 package com.ancla.safespace.presentation.places
 
 import android.Manifest
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -49,8 +48,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import java.net.URLEncoder
-import java.nio.charset.StandardCharsets
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import android.content.pm.PackageManager
@@ -146,27 +143,7 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
         if (granted) locate()
     }
 
-    fun openExternalSearch(locality: String) {
-        val requestedRadius = radiusKm.roundToInt()
-        // Maps URLs use /maps/search/?api=1. The trailing slash is required by
-        // Google's documented route; omitting it can return a 404.
-        val uri = Uri.parse(buildSupportMapsSearchUrl(locality, requestedRadius))
-        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
-            .onFailure {
-                errorMessage = if (it is ActivityNotFoundException) {
-                    "No hay una aplicación disponible para abrir la búsqueda externa."
-                } else {
-                    "No se pudo abrir la búsqueda externa. Puedes intentarlo de nuevo."
-                }
-            }
-    }
-
     fun findNearby() {
-        if (!SupportPlacesRepository.publicSearchEnabled) {
-            errorMessage = null
-            openExternalSearch("")
-            return
-        }
         val hasPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
         if (hasPermission) locate() else permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
     }
@@ -174,11 +151,6 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
     fun searchManual() {
         if (query.isBlank()) {
             errorMessage = "Escribe una ciudad, barrio o código postal."
-            return
-        }
-        if (!SupportPlacesRepository.publicSearchEnabled) {
-            errorMessage = null
-            openExternalSearch(query)
             return
         }
         isLoading = true
@@ -223,11 +195,7 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
             Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("Sobre tu ubicación", style = MaterialTheme.typography.titleSmall, color = AnclaColors.Ink, fontWeight = FontWeight.Bold)
                 Text(
-                    if (SupportPlacesRepository.publicSearchEnabled) {
-                        "Solo se pide ubicación aproximada al tocar «Buscar cerca de mí». La búsqueda manual envía el texto a Nominatim; para localizar recursos, las coordenadas aproximadas y el radio consultado pueden enviarse a directorios públicos de lugares. La app no guarda tu ubicación."
-                    } else {
-                        "El directorio automático está pausado mientras se revisan las condiciones y límites de los proveedores. Si abres Google Maps, sales de Ancla y Google recibe el texto de búsqueda. Ancla no comparte tu plan, contactos ni notas, y no solicita tu ubicación para esta búsqueda."
-                    },
+                    "Si escribes una localidad, Photon (Komoot) recibe ese texto y luego el centro aproximado, el radio y las categorías consultadas. Si eliges «Buscar cerca de mí», recibe tu ubicación aproximada, el radio y esas categorías. El servicio recibe también tu IP. La búsqueda consulta OpenStreetMap. Ancla no envía tu plan, contactos, diario ni registros de ánimo, y no conserva tu ubicación ni las búsquedas. Si abres una ficha, Google Maps recibe los datos de ese centro.",
                     style = MaterialTheme.typography.bodySmall,
                     color = AnclaColors.Ink,
                 )
@@ -256,9 +224,7 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
                     Text("1 km", style = MaterialTheme.typography.labelSmall, color = AnclaColors.MutedInk)
                     Text("20 km", style = MaterialTheme.typography.labelSmall, color = AnclaColors.MutedInk)
                 }
-                if (!SupportPlacesRepository.publicSearchEnabled) {
-                    Text("El radio se incluirá como referencia al abrir Google Maps. El proveedor externo puede aplicar sus propios filtros y no garantiza un límite exacto.", style = MaterialTheme.typography.bodySmall, color = AnclaColors.MutedInk)
-                } else if (center == null) {
+                if (center == null) {
                     Text("Este radio se aplicará en tu próxima búsqueda.", style = MaterialTheme.typography.bodySmall, color = AnclaColors.MutedInk)
                 } else if (activeRadiusKm != radiusKm.roundToInt()) {
                     TextButton(onClick = { center?.let(::searchPoint) }, enabled = !isLoading) {
@@ -277,7 +243,7 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
             shape = RoundedCornerShape(17.dp),
             trailingIcon = {
                 TextButton(onClick = ::searchManual, enabled = !isLoading) {
-                    Text(if (SupportPlacesRepository.publicSearchEnabled) "Buscar" else "Abrir Maps", color = AnclaColors.Teal)
+                    Text("Buscar", color = AnclaColors.Teal)
                 }
             },
         )
@@ -287,9 +253,9 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
             shape = RoundedCornerShape(18.dp),
             enabled = !isLoading,
         ) {
-            Text(if (SupportPlacesRepository.publicSearchEnabled) "◎    Buscar cerca de mí" else "◎    Abrir Maps cerca de mí", fontWeight = FontWeight.SemiBold)
+            Text("◎    Buscar cerca de mí", fontWeight = FontWeight.SemiBold)
         }
-        if (permissionDenied && SupportPlacesRepository.publicSearchEnabled) {
+        if (permissionDenied) {
             Text("Puedes seguir sin permiso: busca una ciudad o barrio arriba.", color = AnclaColors.MutedInk, style = MaterialTheme.typography.bodySmall)
         }
 
@@ -356,13 +322,12 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
                 ) {
                     Text("♡", fontSize = 42.sp, color = AnclaColors.Teal)
                     Text(
-                        if (SupportPlacesRepository.publicSearchEnabled) "Tu red de apoyo está cerca" else "Abre una búsqueda externa",
+                        "Tu red de apoyo está cerca",
                         fontWeight = FontWeight.SemiBold,
                         color = AnclaColors.Ink,
                     )
                     Text(
-                        if (SupportPlacesRepository.publicSearchEnabled) "Busca una ciudad o usa tu ubicación para ver centros y profesionales."
-                        else "Puedes buscar por localidad o pedirle a Google Maps que busque cerca de ti. La búsqueda sale de Ancla solo al tocar el botón.",
+                        "Busca una ciudad o usa tu ubicación aproximada para ver centros y profesionales.",
                         color = AnclaColors.MutedInk,
                         style = MaterialTheme.typography.bodySmall,
                         textAlign = TextAlign.Center,
@@ -371,21 +336,16 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
             }
         }
 
+        TextButton(onClick = { openWebsite(context, "https://www.openstreetmap.org/copyright") }) {
+            Text("© Colaboradores de OpenStreetMap · Ver atribución", color = AnclaColors.Teal)
+        }
         Text(
-            "Los datos de los establecimientos pueden faltar o cambiar. Llama antes de desplazarte. Si hay peligro inmediato, usa el botón «Ayuda ahora».",
+            "Los datos vienen de OpenStreetMap y pueden faltar o haber cambiado. Ancla no verifica profesionales ni centros; llama antes de desplazarte. Si hay peligro inmediato, usa el botón «Ayuda ahora».",
             style = MaterialTheme.typography.bodySmall,
             color = AnclaColors.MutedInk,
         )
         Spacer(Modifier.height(10.dp))
     }
-}
-
-internal fun buildSupportMapsSearchUrl(locality: String, radiusKm: Int): String {
-    val safeRadius = radiusKm.coerceIn(1, 20)
-    val area = locality.trim().ifBlank { "cerca de mí" }
-    val query = "psicólogos, centros de salud mental y apoyo comunitario en $area, radio de $safeRadius km"
-    val encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8.name()).replace("+", "%20")
-    return "https://www.google.com/maps/search/?api=1&query=$encodedQuery"
 }
 
 @Composable

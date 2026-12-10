@@ -10,9 +10,9 @@ Revisión de trabajo: 10 de diciembre de 2026. Este documento describe el reposi
 - Ayuda: acceso persistente a «Ayuda ahora», `ACTION_DIAL`, recursos disponibles antes de completar el onboarding y opción para omitirlo.
 - Datos: los errores al descifrar bloquean el guardado para proteger el bloque anterior; hay acción explícita para borrar datos locales.
 - Actividades existentes: plan personal, registro del ánimo, evolución, diario, contactos, respiración, grounding, relajación, atención plena, pequeños pasos y recursos.
-- Directorio: búsqueda a proveedores públicos pausada hasta resolver cumplimiento de condiciones y límites agregados. La búsqueda externa usa la ruta oficial de Google Maps y conserva el radio elegido en el texto de consulta; Maps puede ignorar ese límite y Ancla no verifica resultados.
-- Se incorporaron pruebas unitarias de recursos territoriales y de construcción de la URL externa, con localidad y radio.
-- No se encontró licencia ni contacto de soporte público. Sergio proporcionó los logotipos oficiales en JPEG el 10/12/2026 y ya están en la app y la web.
+- Directorio: búsqueda manual a Photon con radio aplicado en la consulta geográfica, caché temporal en memoria y fichas que se pueden abrir en Google Maps. Los datos pueden estar incompletos o desactualizados y Ancla no los verifica.
+- Se incorporaron pruebas unitarias de recursos territoriales y composición de la consulta Photon, incluyendo radio, coordenadas y categorías.
+- No se encontró licencia ni contacto de soporte público. Sergio proporcionó los logotipos oficiales el 10/12/2026; se usan como PNG transparentes en la app y la web.
 
 ## Prioridades
 
@@ -20,7 +20,7 @@ Revisión de trabajo: 10 de diciembre de 2026. Este documento describe el reposi
 |---|---|---|
 | P0 ayuda urgente y onboarding | Implementado parcialmente | Verificar enlaces y recursos con profesionales y en territorios objetivo; pruebas con dispositivos reales |
 | P0 privacidad local | AES-GCM y Keystore existentes; borrado explícito añadido | Revisión independiente de seguridad y pruebas de migración/recuperación |
-| P0 directorio | Proveedores públicos desactivados; alternativa externa manual | Diseñar servicio compatible con políticas, caché y límite por aplicación antes de reactivar búsqueda interna |
+| P0 directorio | Búsqueda directa a Photon para uso moderado y manual | Supervisar disponibilidad y volumen; migrar a servicio propio/proveedor con capacidad adecuada al crecer |
 | P0 accesibilidad | Controles semánticos Compose y etiquetas visibles existentes | Auditoría completa TalkBack, tamaño de texto, contraste y navegación por teclado pendiente |
 | P0 compilación | `assembleDebug` realizado | Reproducir en instalación limpia y completar matriz de aceptación |
 | P0 pruebas | Comandos documentados en `docs/RELEASE_CHECKLIST.md` | Las pruebas de emulador/dispositivo real deben completarse antes de distribución |
@@ -43,15 +43,15 @@ Revisión de trabajo: 10 de diciembre de 2026. Este documento describe el reposi
 - Logcat revisado tras la prueba; no se observó `FATAL EXCEPTION` de la app.
 - No se hicieron pruebas de lectores de pantalla, accesibilidad completa, funcionamiento de llamadas reales ni establecimiento de Google Maps.
 - APK debug de verificación: `app/build/outputs/apk/debug/app-debug.apk` (artefacto local ignorado por Git; no distribuir).
-- Para el cambio del 10/12/2026 se volvió a ejecutar compilación, lint y pruebas. El emulador quedó activo como proceso de sistema pero sin publicar su puerto ADB, por lo que la inspección visual de este cambio no pudo repetirse.
+- En el cambio del 10/12/2026 se recuperó ADB con un AVD API 35. Se instaló la app, se comprobó el menú flotante y el logo PNG sobre fondo cálido; se abrió Google Maps con el centro y radio en el texto. La búsqueda en directorio y las fichas se comprobarán antes de cerrar esta revisión.
 
 ## Decisiones de seguridad
 
 1. No mostrar un número por defecto para un país desconocido; la ayuda abre configuración y permite elegir/omitir.
 2. No hacer llamadas desde la app: el marcador se abre para que la persona decida.
-3. No consultar proveedores abiertos de directorios hasta asegurar límites de uso agregados y posibilidad de cambio. El destino externo solo se abre tras acción explícita y recibe la búsqueda introducida en ese servicio.
+3. Las búsquedas de directorio solo se envían tras acción explícita. Photon recibe el texto de localidad o ubicación aproximada, radio y categorías, además de la IP de red. No enviar el plan ni otros datos personales de Ancla.
 4. No publicar, firmar APK de release ni habilitar costes de Firebase.
-5. Se usan los archivos de logotipo proporcionados por Sergio para marca horizontal, app y web. La imagen JPG cuadrada sirve como favicon; los navegadores pueden escalarla según el contexto.
+5. Se usan los logotipos PNG transparentes proporcionados por Sergio y adaptados para el fondo cálido de la app.
 
 ## Bloqueos externos
 

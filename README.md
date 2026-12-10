@@ -10,7 +10,7 @@ Aplicación Android nativa de apoyo emocional, offline-first y sin analítica co
 - Plan personal, contactos de confianza, refugio opcional de notas breves propias, registro del estado emocional, evolución, diario, respiración, grounding, atención plena, relajación, pequeños pasos y recursos educativos.
 - Datos locales cifrados con AES-GCM y Android Keystore. Sin cuenta ni backend de usuarios.
 - Acción de borrado de los datos locales de Ancla, con confirmación.
-- Directorio abierto pausado. La búsqueda manual abre Google Maps con la consulta elegida por la persona; la app no obtiene ubicación para esa ruta.
+- Directorio de centros y recursos en la app mediante Photon y OpenStreetMap, con radio configurable y enlaces a fichas de Google Maps. La ubicación solo se solicita al tocar «Buscar cerca de mí»; consulta el aviso de datos de esa pantalla.
 
 ## Compilar
 

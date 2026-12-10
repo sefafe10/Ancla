@@ -1,6 +1,6 @@
 # Privacidad y seguridad
 
-Estado local de desarrollo, 8 de diciembre de 2026. Pendiente de auditoría independiente y revisión legal.
+Estado local de desarrollo, 10 de diciembre de 2026. Pendiente de auditoría independiente y revisión legal.
 
 ## Datos de la app
 
@@ -10,7 +10,9 @@ El usuario puede borrar el bloque y la clave local desde la sección de apoyo, c
 
 ## Red y terceros
 
-La app requiere Internet para enlaces externos y recursos web. La búsqueda automatizada contra Nominatim, Photon y Overpass está pausada. Al pulsar una búsqueda externa se abre Google Maps con la consulta explícita; Google recibe esa consulta según sus propias condiciones y políticas. La ubicación del dispositivo no se solicita para esta ruta.
+La búsqueda de centros y profesionales se realiza solo al tocar Buscar. Para una localidad, Photon recibe el texto introducido y consulta un punto aproximado; después recibe ese centro, el radio y las categorías solicitadas para buscar lugares cercanos. Para «Buscar cerca de mí», Android solicita ubicación aproximada y Photon recibe esas coordenadas, el radio y las categorías. Photon y los proveedores de Internet pueden ver la dirección IP del dispositivo. No se envían el plan, contactos, diario, ánimo ni otros datos personales guardados en Ancla; las búsquedas se mantienen solo en memoria de la app durante el proceso y los resultados se cachean temporalmente en memoria para evitar repetir consultas. Google Maps solo recibe el nombre/dirección del centro si la persona pulsa «Ver ficha en Google Maps».
+
+El geocodificador y el buscador cercano usan el servicio público de Photon operado por Komoot y datos de OpenStreetMap. Son servicios externos sin garantía de disponibilidad; OpenStreetMap puede no tener todos los centros ni datos de contacto vigentes. La pantalla atribuye la fuente y advierte que Ancla no verifica las fichas. Para la búsqueda actual se envían consultas puntuales por acción, se limita la frecuencia local y se cachean los resultados durante seis horas. Si el directorio crece, habrá que migrar a una instancia o proveedor contratado con límites adecuados.
 
 Los sitios de fuentes enlazados y la telefonía son servicios externos. La app no puede asegurar conectividad, disponibilidad de un proveedor, que una llamada se complete ni que un establecimiento esté abierto.
 
@@ -23,7 +25,7 @@ Los sitios de fuentes enlazados y la telefonía son servicios externos. La app n
 
 ## Proveedores y límites
 
-Antes de reactivar directorios externos, evaluar términos vigentes, frecuencia y uso agregado de la app, identificación del cliente, atribución, caché, privacidad, SLA, transferencia internacional y mecanismo para cambiar proveedor sin actualización. Las cuotas gratuitas de Firebase pueden agotarse; no se activa facturación en este proyecto.
+La app usa Photon de forma explícita y puntual, con identificación del cliente, atribución, límite local de frecuencia y caché en memoria. Photon es un servicio público sin garantía de disponibilidad y pide un uso razonable; si el uso de Ancla aumenta, migrar a infraestructura propia o un proveedor con condiciones y capacidad acordes. Las cuotas gratuitas de Firebase pueden agotarse; no se activa facturación en este proyecto.
 
 ## Pendiente antes de una publicación
 
@@ -36,6 +38,7 @@ Antes de reactivar directorios externos, evaluar términos vigentes, frecuencia 
 ## Referencias técnicas
 
 - Android Keystore: https://developer.android.com/privacy-and-security/keystore
-- Nominatim: https://operations.osmfoundation.org/policies/nominatim/
+- Photon (servidor público y uso razonable): https://github.com/komoot/photon
+- OpenStreetMap (atribución y licencia): https://www.openstreetmap.org/copyright
 - Firebase Hosting: https://firebase.google.com/docs/hosting
 - RGPD (texto oficial): https://eur-lex.europa.eu/eli/reg/2016/679/oj
