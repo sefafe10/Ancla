@@ -171,7 +171,7 @@ fun AnclaApp() {
                 bottomBar = {
                     if (screen !in listOf(Screen.ONBOARDING, Screen.CRISIS, Screen.MOOD, Screen.BREATHING, Screen.GROUNDING, Screen.RELAX, Screen.MINDFUL, Screen.PLAN, Screen.REFUGE, Screen.GOALS, Screen.RESOURCES)) {
                         Box(
-                            Modifier.fillMaxWidth().background(AnclaColors.Canvas)
+                            Modifier.fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 8.dp)
                                 .navigationBarsPadding(),
                         ) {
