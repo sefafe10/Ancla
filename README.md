@@ -30,7 +30,7 @@ Lee [Privacidad y seguridad](docs/PRIVACY_AND_SECURITY.md), [estado de implement
 
 ## Sitio web
 
-El borrador está en `website/`. No está publicado. Firebase Hosting solo está preparado localmente; no se ha seleccionado proyecto ni desplegado. No hay APK de release firmado. Consulta [distribución web](docs/WEB_DISTRIBUTION.md).
+El borrador está en `website/`. Se compila con Vite para Firebase Hosting y contiene un formulario de feedback preparado para Cloud Firestore y App Check, pero desactivado hasta completar la configuración, seguridad y revisión de privacidad. No está publicado, no se ha seleccionado proyecto ni desplegado. No hay APK de release firmado. Consulta [distribución web](docs/WEB_DISTRIBUTION.md).
 
 ## Marca y licencia
 

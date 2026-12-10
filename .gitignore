@@ -1,7 +1,11 @@
 .gradle/
 .kotlin/
 **/build/
+node_modules/
+website/dist/
 local.properties
+.env.local
+.env.*.local
 *.iml
 .idea/
 *.log
