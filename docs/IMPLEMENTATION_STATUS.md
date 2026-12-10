@@ -27,6 +27,7 @@ Revisión local: 10 de diciembre de 2026. Describe el repositorio de trabajo; no
 ## Comprobaciones locales de esta revisión
 
 - `./gradlew.bat testDebugUnitTest lintDebug assembleDebug`: terminó con `BUILD SUCCESSFUL` el 10/12/2026. Los resultados JUnit existentes contienen 5 pruebas, 0 fallos y 0 errores. Lint completó.
+- Preparación local adicional: `./gradlew.bat testDebugUnitTest lintRelease assembleRelease` terminó con `BUILD SUCCESSFUL` el 10/12/2026. Generó `app/build/outputs/apk/release/app-release-unsigned.apk` (32.061.245 bytes, `versionName 0.2.0`, `versionCode 2`); sigue sin firmar y está excluido de Git. No se creó ni usó keystore.
 - `npm run site:build`: `vite build` correcto el 10/12/2026; generó inicio y borrador de privacidad en `website/dist/` (artefacto ignorado localmente).
 - Comprobación estática de enlaces de sección en `website/index.html`: todos apuntan a IDs existentes. Búsqueda de enlaces al repositorio/código fuente en `website/`: no quedan enlaces públicos.
 - Revisión manual de los textos/código de ayuda, formulario, App Check, reglas locales, almacenamiento/manifiesto, enlaces del repositorio y navegación/accesibilidad CSS.

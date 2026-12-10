@@ -8,6 +8,7 @@
 - No existe un APK de release firmado y verificado. El APK debug local no es una versión pública.
 - No se ha creado ni usado una clave de firma de producción. No hay licencia elegida para el repositorio y no se ha decidido la estrategia de GitHub.
 - El repositorio de GitHub es público y no contiene licencia definida (consulta de solo lectura del 10/12/2026). El código sigue accesible aunque se haya retirado el enlace desde la web.
+- Canal previsto para distribución sin facturación: publicar la web estática en Firebase Hosting Spark y alojar el APK como asset de una GitHub Release. Firebase Hosting Spark bloquea archivos `.apk`; no cambiar a Blaze para alojarlos. GitHub Releases incluye también archivos de código fuente de la etiqueta, y el repositorio ya es público.
 - No afirmar que Ancla diagnostica, trata o previene suicidios, ni que sustituye profesionales o emergencias. Los ejercicios no han tenido revisión clínica formal en esta versión; feedback de uso no equivale a validación clínica.
 - Firebase permanece en Spark y sin facturación. No desplegar ni cambiar el plan como parte de estas comprobaciones.
 
@@ -19,10 +20,12 @@ Desde la raíz, con Android SDK 36 y JDK 17:
 ./gradlew testDebugUnitTest
 ./gradlew lintDebug
 ./gradlew assembleDebug
+./gradlew lintRelease
+./gradlew assembleRelease
 npm run site:build
 ```
 
-Estos comandos son compilaciones y verificaciones locales; no publican ni despliegan. Registrar sus resultados por versión. Instalar el APK debug solo en dispositivos de prueba y no incluir información personal en logs o capturas.
+Estos comandos son compilaciones y verificaciones locales; no publican ni despliegan. `assembleRelease` sin keystore produce un APK sin firmar que no se debe distribuir. Registrar sus resultados por versión. Instalar el APK debug solo en dispositivos de prueba y no incluir información personal en logs o capturas.
 
 ## Prioridad 0 — antes de cualquier publicación
 
@@ -46,6 +49,7 @@ Estos comandos son compilaciones y verificaciones locales; no publican ni despli
 ## Ofrecer la app para descarga
 
 - [ ] Decidir el canal de distribución y revisar los requisitos vigentes de Google Play o distribución directa.
+- [ ] Si se elige GitHub Releases, comprobar que el release y su snapshot de código fuente son adecuados para la estrategia pública/no licenciada del repositorio.
 - [ ] Comprobar los requisitos vigentes de verificación de desarrollador de Android para el canal elegido.
 - [ ] Sergio crea y custodia la clave de firma de release fuera del repositorio y define una recuperación segura; esta tarea no está autorizada en la preparación actual.
 - [ ] Generar una versión release no depurable, revisar paquete/versión y verificar firma con `apksigner` y huella.

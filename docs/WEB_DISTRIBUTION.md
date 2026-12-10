@@ -2,6 +2,10 @@
 
 La web estática se desarrolla en `website/` y se compila con Vite a `website/dist/`. Firebase Hosting para `ancla-222e2` está aprovisionado, pero no se ha desplegado contenido. El proyecto sigue en Spark y sin cuenta de facturación. No iniciar una prueba de crédito ni cambiar a Blaze. La web y Firebase no se publicarán durante esta preparación.
 
+## Descarga del APK sin facturación
+
+Firebase Hosting en Spark bloquea cargas de archivos `.apk` para proyectos creados desde septiembre de 2023; este proyecto es posterior a esa fecha. Mantener el sitio en Firebase Spark y servir el APK desde una GitHub Release. Los assets de Releases tienen límite individual de 2 GiB y no tienen límite de ancho de banda según GitHub; una Release también ofrece ZIP/TAR del código de la etiqueta. El repositorio Ancla es público y aún no tiene licencia, así que revisar ese snapshot público antes de crear cada Release. No usar Firebase Blaze para alojar el APK.
+
 ## Desarrollo y revisión local
 
 - `npm ci`: instala las dependencias fijadas en `package-lock.json`.
@@ -46,5 +50,7 @@ La app no tiene cuentas ni backend de perfiles. Los datos personales de Ancla se
 4. Ejecutar `npm run site:build` y revisar el sitio resultante en móvil, tablet y escritorio.
 5. Publicar solo después de autorización expresa; esta tarea no incluye despliegue.
 6. Confirmar HTTPS, cabeceras, enlaces y rollback tras una futura publicación autorizada.
+
+Si una futura versión ofrece descarga, el botón debe enlazar al asset APK firmado de la GitHub Release elegida, nunca a un APK debug ni a Firebase Hosting. Añadir también versión y SHA-256 para comprobar el archivo.
 
 No hay APK de release firmado/verificado; no enlazar APK de depuración. Las cuotas gratuitas pueden limitar o detener servicios al alcanzarse; no se cambia a un plan de pago como parte de esta preparación.
