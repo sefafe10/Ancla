@@ -78,13 +78,22 @@ object SupportPlacesRepository {
         val key = "$lat,$lon:${radiusMeters / 1_000}"
         placesCache[key]?.takeIf { it.isFresh() }?.let { return@withContext it.value }
 
-        val url = buildPhotonReverseUrl(lat, lon, radiusMeters)
-        val response = photonMutex.withLock {
-            val remainingWait = 1_000L - (System.currentTimeMillis() - lastPhotonAt)
-            if (remainingWait > 0) delay(remainingWait)
-            request(url).also { lastPhotonAt = System.currentTimeMillis() }
+        // Photon caps reverse searches at 50 results. A single query mixing
+        // every support category can therefore fill up with nearby places and
+        // hide relevant results farther away even when the requested radius is
+        // much larger. Query broad categories separately, then merge and dedupe.
+        val features = org.json.JSONArray()
+        buildPhotonReverseUrls(lat, lon, radiusMeters).forEach { url ->
+            val response = photonMutex.withLock {
+                val remainingWait = 1_000L - (System.currentTimeMillis() - lastPhotonAt)
+                if (remainingWait > 0) delay(remainingWait)
+                request(url).also { lastPhotonAt = System.currentTimeMillis() }
+            }
+            JSONObject(response).optJSONArray("features")?.let { results ->
+                for (index in 0 until results.length()) results.optJSONObject(index)?.let(features::put)
+            }
         }
-        val places = parsePhoton(JSONObject(response).optJSONArray("features"), point, radiusMeters)
+        val places = parsePhoton(features, point, radiusMeters)
         cache(placesCache, key, places)
         places
     }
@@ -202,15 +211,21 @@ object SupportPlacesRepository {
 
 private const val PHOTON_REVERSE_URL = "https://photon.komoot.io/reverse"
 
-internal fun buildPhotonReverseUrl(latitude: String, longitude: String, radiusMeters: Int): String {
+internal fun buildPhotonReverseUrls(latitude: String, longitude: String, radiusMeters: Int): List<String> {
     require(radiusMeters in 1_000..20_000)
-    val parameters = buildList {
-        add("lat=${URLEncoder.encode(latitude, Charsets.UTF_8.name())}")
-        add("lon=${URLEncoder.encode(longitude, Charsets.UTF_8.name())}")
-        add("radius=${String.format(Locale.US, "%.1f", radiusMeters / 1_000f)}")
-        add("limit=100")
-        listOf("healthcare", "amenity:clinic", "amenity:hospital", "amenity:doctors", "amenity:community_centre", "social_facility")
-            .forEach { add("osm_tag=${URLEncoder.encode(it, Charsets.UTF_8.name())}") }
+    val categories = listOf(
+        listOf("healthcare"),
+        listOf("amenity:clinic", "amenity:hospital", "amenity:doctors"),
+        listOf("amenity:community_centre", "social_facility"),
+    )
+    return categories.map { categoryTags ->
+        val parameters = buildList {
+            add("lat=${URLEncoder.encode(latitude, Charsets.UTF_8.name())}")
+            add("lon=${URLEncoder.encode(longitude, Charsets.UTF_8.name())}")
+            add("radius=${String.format(Locale.US, "%.1f", radiusMeters / 1_000f)}")
+            add("limit=50")
+            categoryTags.forEach { add("osm_tag=${URLEncoder.encode(it, Charsets.UTF_8.name())}") }
+        }
+        "$PHOTON_REVERSE_URL?${parameters.joinToString("&")}"
     }
-    return "$PHOTON_REVERSE_URL?${parameters.joinToString("&")}"
 }
