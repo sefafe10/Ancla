@@ -1,6 +1,6 @@
 # Distribución web — estado local
 
-La web estática se desarrolla en `website/` y se compila con Vite a `website/dist/`. Firebase Hosting para `ancla-222e2` está aprovisionado, pero no se ha desplegado contenido y la sesión de Firebase CLI necesita reautenticación. El proyecto sigue en Spark y sin cuenta de facturación. No iniciar una prueba de crédito ni cambiar a Blaze. El feedback continúa desactivado y el aviso de privacidad completo sigue marcado como borrador.
+La web estática se desarrolla en `website/` y se compila con Vite a `website/dist/`. Está publicada en https://ancla-222e2.web.app. El proyecto sigue en Firebase Spark, sin cuenta de facturación; no iniciar una prueba de crédito ni cambiar a Blaze. El feedback continúa desactivado y el aviso de privacidad completo sigue marcado como borrador.
 
 ## Descarga del APK sin facturación
 
@@ -48,8 +48,8 @@ La app no tiene cuentas ni backend de perfiles. Los datos personales de Ancla se
 2. Revisar textos, teléfonos/fuentes oficiales, privacidad de todos los proveedores y accesibilidad.
 3. Mantener el feedback desactivado hasta cumplir las condiciones anteriores.
 4. Ejecutar `npm run site:build` y revisar el sitio resultante en móvil, tablet y escritorio.
-5. Publicar el sitio informativo solo tras autorización expresa; esta autorización ya se ha dado, pero la sesión CLI requiere reautenticación.
-6. Confirmar HTTPS, cabeceras, enlaces y despliegue antes de anunciar la URL.
+5. El sitio informativo ya está publicado con autorización expresa. La página de privacidad sigue identificada como borrador y no debe presentarse como aviso definitivo.
+6. Confirmar HTTPS, cabeceras y enlaces tras cada despliegue; no activar feedback ni publicar información legal incompleta como definitiva.
 
 El botón de descarga enlaza al asset APK firmado de la última GitHub Release, nunca a un APK debug ni a Firebase Hosting. La web muestra versión y SHA-256 para comprobar el archivo.
 

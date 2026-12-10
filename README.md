@@ -30,7 +30,12 @@ Lee [Privacidad y seguridad](docs/PRIVACY_AND_SECURITY.md), [estado de implement
 
 ## Sitio web
 
-La web está en `website/` y se compila con Vite para Firebase Hosting. El formulario de feedback continúa desactivado y el aviso de privacidad sigue marcado como borrador; no se deben presentar como definitivos ni activarse los envíos. Firebase Hosting usa el plan Spark y el APK se distribuye desde GitHub Releases, no desde Firebase. Consulta [distribución web](docs/WEB_DISTRIBUTION.md).
+La web pública está en [ancla-222e2.web.app](https://ancla-222e2.web.app). El formulario de feedback continúa desactivado y el aviso de privacidad sigue marcado como borrador; no se deben presentar como definitivos ni activarse los envíos. Firebase Hosting usa el plan Spark y la APK se distribuye desde GitHub Releases, no desde Firebase. Consulta [distribución web](docs/WEB_DISTRIBUTION.md).
+
+## Descargar
+
+- [Ancla 0.2.0 para Android (APK firmada)](https://github.com/sefafe10/Ancla/releases/latest/download/app-release.apk)
+- SHA-256: `EA0C3CFA3295E55ED26EA5C40D5AF8B675281205BCACAB7DD0D52F1678206593`
 
 ## Marca y licencia
 
