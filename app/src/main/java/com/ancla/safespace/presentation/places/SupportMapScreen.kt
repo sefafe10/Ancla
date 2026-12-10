@@ -55,6 +55,7 @@ import com.ancla.safespace.data.places.GeoPoint
 import com.ancla.safespace.data.places.SupportPlace
 import com.ancla.safespace.data.places.SupportPlacesRepository
 import com.ancla.safespace.presentation.SupportHeartIcon
+import com.ancla.safespace.presentation.anclaVerticalScroll
 import com.ancla.safespace.presentation.theme.AnclaColors
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
@@ -180,7 +181,7 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
     val visiblePlaces = places.filter { selectedCategory == null || it.category == selectedCategory }
 
     Column(
-        modifier.fillMaxSize().background(AnclaColors.Canvas).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
+        modifier.fillMaxSize().background(AnclaColors.Canvas).anclaVerticalScroll(rememberScrollState(), horizontalPadding = 18.dp, verticalPadding = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

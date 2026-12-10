@@ -46,6 +46,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
@@ -77,6 +78,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -116,6 +118,9 @@ import java.util.UUID
 
 private enum class Screen { ONBOARDING, HOME, CRISIS, MOOD, PROGRESS, JOURNAL, SUPPORT, BREATHING, GROUNDING, PLAN, REFUGE, MAP, RELAX, MINDFUL, GOALS, RESOURCES }
 
+private val FloatingNavigationMenuHeight = 64.dp
+private val FloatingNavigationBottomMargin = 8.dp
+
 private data class SafetyPlanPrompt(val title: String, val question: String, val hint: String)
 private data class ShareablePlanSection(val number: Int, val title: String, val content: String)
 
@@ -140,6 +145,7 @@ fun AnclaApp() {
     var saveError by remember { mutableStateOf<String?>(null) }
     var dataLoadFailed by remember { mutableStateOf(false) }
     var selectedMoodDraft by remember { mutableStateOf<String?>(null) }
+    val floatingNavigationGeometry = remember { FloatingNavigationScrollGeometry() }
 
     LaunchedEffect(store) {
         runCatching { store.load() }
@@ -166,6 +172,10 @@ fun AnclaApp() {
         if (!loaded) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         } else {
+            val showsNavigation = screen in setOf(Screen.HOME, Screen.PROGRESS, Screen.JOURNAL, Screen.SUPPORT, Screen.MAP)
+            CompositionLocalProvider(
+                LocalFloatingNavigationScrollGeometry provides if (showsNavigation) floatingNavigationGeometry else null,
+            ) {
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.background,
                 topBar = {
@@ -286,17 +296,18 @@ fun AnclaApp() {
                             Screen.MAP -> SupportMapScreen(Modifier.padding(padding))
                         }
                     }
-                    if (screen !in listOf(Screen.ONBOARDING, Screen.CRISIS, Screen.MOOD, Screen.BREATHING, Screen.GROUNDING, Screen.RELAX, Screen.MINDFUL, Screen.PLAN, Screen.REFUGE, Screen.GOALS, Screen.RESOURCES)) {
+                    if (showsNavigation) {
                         Box(
                             Modifier.align(Alignment.BottomCenter)
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                                .padding(horizontal = 16.dp, vertical = FloatingNavigationBottomMargin)
                                 .navigationBarsPadding(),
                         ) {
                             FloatingNavigationMenu(current = screen, onNavigate = { screen = it })
                         }
                     }
                 }
+            }
             }
             saveError?.let { message ->
                 AlertDialog(
@@ -331,8 +342,11 @@ fun AnclaApp() {
 
 @Composable
 private fun FloatingNavigationMenu(current: Screen, onNavigate: (Screen) -> Unit) {
+    val geometry = LocalFloatingNavigationScrollGeometry.current
+    val density = LocalDensity.current.density
     Row(
-        Modifier.fillMaxWidth().height(64.dp)
+        Modifier.fillMaxWidth().height(FloatingNavigationMenuHeight)
+            .onGloballyPositioned { geometry?.updateMenu(it, density) }
             .shadow(12.dp, RoundedCornerShape(34.dp))
             .clip(RoundedCornerShape(34.dp))
             .background(AnclaColors.Surface)
@@ -391,7 +405,7 @@ private fun OnboardingScreen(initial: UserData, modifier: Modifier, onContinue: 
     Column(
         modifier.fillMaxSize().background(
             Brush.verticalGradient(listOf(AnclaColors.Canvas, Color(0xFFFFF2E7), AnclaColors.Canvas)),
-        ).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 22.dp),
+        ).anclaVerticalScroll(rememberScrollState(), horizontalPadding = 22.dp, verticalPadding = 22.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         WelcomeBanner(
@@ -474,7 +488,7 @@ private fun HomeScreen(
     Column(
         modifier.fillMaxSize().background(
             Brush.verticalGradient(listOf(AnclaColors.Canvas, Color(0xFFFFF4E9), AnclaColors.Canvas)),
-        ).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
+        ).anclaVerticalScroll(rememberScrollState(), horizontalPadding = 20.dp, verticalPadding = 12.dp),
         verticalArrangement = Arrangement.spacedBy(15.dp),
     ) {
         MascotMessageCard(
@@ -564,7 +578,7 @@ private fun CrisisScreen(
     val hotlineNumber = if (selected == null) userData.customNumber else selected.number
     val emergencyNumber = if (selected == null) userData.customEmergencyNumber else selected.emergencyNumber
     var dialError by remember { mutableStateOf(false) }
-    Column(modifier.fillMaxSize().background(AnclaColors.Canvas).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+    Column(modifier.fillMaxSize().background(AnclaColors.Canvas).anclaVerticalScroll(rememberScrollState(), horizontalPadding = 20.dp, verticalPadding = 20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         WelcomeBanner("Necesito ayuda ahora", "Elige una opción. No hace falta responder preguntas ni terminar un ejercicio para pedir ayuda.")
         Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = AnclaColors.RoseTint)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -623,7 +637,7 @@ private fun MoodCheckInScreen(initial: MoodEntry?, preferredMood: String?, modif
     var note by remember(initial) { mutableStateOf(initial?.note.orEmpty()) }
     val choices = listOf("well" to "🙂 Bien", "okay" to "😐 Regular", "low" to "😞 Mal", "very_low" to "😣 Muy mal")
     Column(
-        modifier.fillMaxSize().background(Brush.verticalGradient(listOf(AnclaColors.Canvas, Color(0xFFFFF2E7)))).verticalScroll(rememberScrollState()).padding(20.dp),
+        modifier.fillMaxSize().background(Brush.verticalGradient(listOf(AnclaColors.Canvas, Color(0xFFFFF2E7)))).anclaVerticalScroll(rememberScrollState(), horizontalPadding = 20.dp, verticalPadding = 20.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         WelcomeBanner("Un momento para escucharte", "No hay respuestas buenas o malas. Registra solo lo que te apetezca.")
@@ -681,7 +695,7 @@ private fun MoodProgressScreen(entries: List<MoodEntry>, modifier: Modifier) {
     val period = if (monthly) 30 else 7
     val filtered = entries.filter { it.day in (today - period + 1)..today }
     val values = (today - period + 1..today).map { day -> filtered.find { it.day == day } }
-    Column(modifier.fillMaxSize().background(AnclaColors.Canvas).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier.fillMaxSize().background(AnclaColors.Canvas).anclaVerticalScroll(rememberScrollState(), horizontalPadding = 20.dp, verticalPadding = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         WelcomeBanner("Tu evolución", "Un espacio para observar, sin juicios ni puntuaciones.")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChipLike("7 días", !monthly) { monthly = false }
@@ -731,7 +745,7 @@ private fun JournalScreen(entries: List<JournalEntry>, modifier: Modifier, onSav
     var text by remember { mutableStateOf("") }
     var confirmDelete by remember { mutableStateOf<JournalEntry?>(null) }
     val prompts = listOf("¿Qué te gustaría que alguien comprendiera de este día?", "¿Qué momento fue difícil y qué te ayudó a atravesarlo?", "¿Qué necesitas ahora mismo, aunque sea algo pequeño?", "¿Qué le dirías con amabilidad a alguien en tu situación?")
-    Column(modifier.fillMaxSize().background(AnclaColors.Canvas).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(modifier.fillMaxSize().background(AnclaColors.Canvas).anclaVerticalScroll(rememberScrollState(), horizontalPadding = 20.dp, verticalPadding = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         WelcomeBanner("Diario privado", "Escribe para ti. Tus entradas se guardan cifradas en este dispositivo.")
         Text("Una pregunta para empezar", fontWeight = FontWeight.SemiBold)
         TextButton(onClick = { prompt = prompts[(prompts.indexOf(prompt) + 1) % prompts.size] }) { Text("↻  Cambiar pregunta", color = AnclaColors.Teal) }
@@ -770,7 +784,7 @@ private fun RefugeScreen(notes: List<RefugeNote>, modifier: Modifier, onSave: (R
     val canAdd = notes.size < 20 || editingId != null
 
     Column(
-        modifier.fillMaxSize().background(AnclaColors.Canvas).verticalScroll(rememberScrollState()).padding(20.dp),
+        modifier.fillMaxSize().background(AnclaColors.Canvas).anclaVerticalScroll(rememberScrollState(), horizontalPadding = 20.dp, verticalPadding = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         WelcomeBanner("Mi refugio", "Guarda palabras propias que quieras poder volver a leer. Este espacio es opcional.")
@@ -847,7 +861,7 @@ private fun SupportHubScreen(
     var markFavorite by remember { mutableStateOf(false) }
     var editingContactId by remember { mutableStateOf<String?>(null) }
     var showEraseConfirmation by remember { mutableStateOf(false) }
-    Column(modifier.fillMaxSize().background(AnclaColors.Canvas).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+    Column(modifier.fillMaxSize().background(AnclaColors.Canvas).anclaVerticalScroll(rememberScrollState(), horizontalPadding = 20.dp, verticalPadding = 20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         WelcomeBanner("Mi red de apoyo", "Personas y recursos que puedes elegir contactar.")
         Text("Contactos de confianza", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text("Se guardan cifrados. Ancla nunca envía alertas ni mensajes automáticamente.", color = AnclaColors.MutedInk, style = MaterialTheme.typography.bodySmall)
@@ -938,7 +952,7 @@ private fun SupportHubScreen(
 @Composable
 private fun GuidedPracticeScreen(title: String, detail: String, steps: List<String>, modifier: Modifier, onFinish: () -> Unit) {
     var step by remember(title) { mutableStateOf(0) }
-    Column(modifier.fillMaxSize().background(AnclaColors.Canvas).verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.fillMaxSize().background(AnclaColors.Canvas).anclaVerticalScroll(rememberScrollState(), horizontalPadding = 22.dp, verticalPadding = 22.dp), verticalArrangement = Arrangement.spacedBy(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         WelcomeBanner(title, detail)
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(30.dp), colors = CardDefaults.cardColors(containerColor = listOf(AnclaColors.TealTint, AnclaColors.PeachTint, AnclaColors.LilacTint, AnclaColors.GoldTint)[step % 4])) {
             Box(Modifier.fillMaxWidth().heightIn(min = 230.dp).padding(horizontal = 24.dp, vertical = 30.dp), contentAlignment = Alignment.Center) {
@@ -959,7 +973,7 @@ private fun GoalsScreen(done: List<String>, modifier: Modifier, onChange: (List<
     val options = listOf("Tomar un vaso de agua", "Salir un momento o abrir la ventana", "Escribir o hablar con alguien", "Descansar sin exigirme", "Hacer algo que me resulte agradable")
     val today = LocalDate.now().toString()
     val completed = done.filter { it.startsWith("$today|") }.map { it.substringAfter('|') }.toSet()
-    Column(modifier.fillMaxSize().background(AnclaColors.Canvas).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(modifier.fillMaxSize().background(AnclaColors.Canvas).anclaVerticalScroll(rememberScrollState(), horizontalPadding = 20.dp, verticalPadding = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         WelcomeBanner("Un paso pequeño", "Son ideas opcionales. Puedes elegir ninguna, una o varias.")
         options.forEach { option ->
             val checked = option in completed
@@ -980,7 +994,7 @@ private fun ResourcesScreen(modifier: Modifier) {
         Triple("Respiración para el estrés", "Ejercicio de respiración calmada del NHS. No fuerces el ritmo.", "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/"),
         Triple("Línea 024", "Atención en España para personas con pensamientos o riesgo suicida y sus allegados. Si hay una emergencia inmediata, llama al 112.", "https://www.sanidad.gob.es/linea024/home.htm"),
     )
-    Column(modifier.fillMaxSize().background(AnclaColors.Canvas).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(modifier.fillMaxSize().background(AnclaColors.Canvas).anclaVerticalScroll(rememberScrollState(), horizontalPadding = 20.dp, verticalPadding = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         WelcomeBanner("Recursos para comprender", "Información educativa de fuentes públicas. No sustituye atención profesional y no ha sido revisada clínicamente para esta app.")
         resources.forEach { (title, description, url) ->
             Card(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }, shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
@@ -1088,7 +1102,7 @@ private fun GroundingScreen(modifier: Modifier) {
     var step by remember { mutableStateOf(0) }
     var response by remember(step) { mutableStateOf("") }
     Column(
-        modifier.fillMaxSize().background(AnclaColors.Canvas).verticalScroll(rememberScrollState()).padding(22.dp),
+        modifier.fillMaxSize().background(AnclaColors.Canvas).anclaVerticalScroll(rememberScrollState(), horizontalPadding = 22.dp, verticalPadding = 22.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Text("Volver a mis sentidos", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
@@ -1147,7 +1161,7 @@ private fun SafetyPlanScreen(initial: List<String>, modifier: Modifier, onSave: 
         answer.trim().takeIf { it.isNotBlank() }?.let { ShareablePlanSection(index + 1, planPrompts[index].title, it) }
     }
     Column(
-        modifier.fillMaxSize().background(AnclaColors.Canvas).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+        modifier.fillMaxSize().background(AnclaColors.Canvas).anclaVerticalScroll(rememberScrollState(), horizontalPadding = 20.dp, verticalPadding = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         WelcomeBanner("Mi plan de seguridad", "Pequeños pasos para los momentos difíciles.")
