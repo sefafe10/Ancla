@@ -54,6 +54,7 @@ import android.content.pm.PackageManager
 import com.ancla.safespace.data.places.GeoPoint
 import com.ancla.safespace.data.places.SupportPlace
 import com.ancla.safespace.data.places.SupportPlacesRepository
+import com.ancla.safespace.presentation.SupportHeartIcon
 import com.ancla.safespace.presentation.theme.AnclaColors
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
@@ -320,7 +321,7 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
-                    Text("♡", fontSize = 42.sp, color = AnclaColors.Teal)
+                    SupportHeartIcon(AnclaColors.Teal, Modifier.size(42.dp))
                     Text(
                         "Tu red de apoyo está cerca",
                         fontWeight = FontWeight.SemiBold,
@@ -371,7 +372,11 @@ private fun PlaceCard(
         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(11.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(40.dp).clip(CircleShape).background(tint), contentAlignment = Alignment.Center) {
-                    Text(if (place.category.startsWith("Profesional")) "♡" else if (place.category.startsWith("Hospital")) "+" else "⌖", color = AnclaColors.Teal, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                    if (place.category.startsWith("Profesional")) {
+                        SupportHeartIcon(AnclaColors.Teal, Modifier.size(24.dp))
+                    } else {
+                        Text(if (place.category.startsWith("Hospital")) "+" else "⌖", color = AnclaColors.Teal, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                    }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(place.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = AnclaColors.Ink)

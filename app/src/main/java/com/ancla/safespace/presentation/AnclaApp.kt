@@ -47,6 +47,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -178,29 +179,43 @@ fun AnclaApp() {
                                 Modifier.fillMaxWidth().height(64.dp)
                                     .shadow(12.dp, RoundedCornerShape(34.dp))
                                     .clip(RoundedCornerShape(34.dp))
-                                    .background(Color(0xFF082833))
+                                    .background(AnclaColors.Surface)
                                     .padding(horizontal = 7.dp, vertical = 6.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 listOf(
-                                    Screen.HOME to ("Inicio" to "⌂"),
-                                    Screen.PROGRESS to ("Progreso" to "▥"),
-                                    Screen.MAP to ("Buscar" to "⌕"),
-                                    Screen.JOURNAL to ("Diario" to "✎"),
-                                    Screen.SUPPORT to ("Apoyo" to "♡"),
+                                    Screen.HOME to "Inicio",
+                                    Screen.PROGRESS to "Progreso",
+                                    Screen.MAP to "Buscar",
+                                    Screen.JOURNAL to "Diario",
+                                    Screen.SUPPORT to "Apoyo",
                                 ).forEach { (destination, item) ->
-                                    val (label, icon) = item
+                                    val label = item
                                     val selected = screen == destination
                                     Box(
                                         Modifier.weight(1f).fillMaxHeight()
                                             .clip(RoundedCornerShape(28.dp))
-                                            .background(if (selected) Color.White.copy(alpha = 0.13f) else Color.Transparent)
+                                            .background(if (selected) AnclaColors.TealTint else Color.Transparent)
                                             .toggleable(value = selected, onValueChange = { screen = destination }, role = Role.Tab)
                                             .semantics { contentDescription = label },
                                         contentAlignment = Alignment.Center,
                                     ) {
-                                        Text(icon, fontSize = 25.sp, color = if (selected) Color(0xFF90E9D7) else Color.White)
+                                        val iconTint = if (selected) AnclaColors.Teal else AnclaColors.MutedInk
+                                        val iconResource = when (destination) {
+                                            Screen.HOME -> com.ancla.safespace.R.drawable.ic_nav_home
+                                            Screen.PROGRESS -> com.ancla.safespace.R.drawable.ic_nav_statistics
+                                            Screen.MAP -> com.ancla.safespace.R.drawable.ic_nav_search
+                                            Screen.JOURNAL -> com.ancla.safespace.R.drawable.ic_nav_journal
+                                            Screen.SUPPORT -> com.ancla.safespace.R.drawable.ic_nav_support
+                                            else -> com.ancla.safespace.R.drawable.ic_nav_home
+                                        }
+                                        Image(
+                                            painter = painterResource(iconResource),
+                                            contentDescription = null,
+                                            modifier = Modifier.size(27.dp),
+                                            colorFilter = ColorFilter.tint(iconTint),
+                                        )
                                     }
                                 }
                             }
@@ -500,7 +515,10 @@ private fun HomeScreen(
                     contentColor = Color.White,
                 ),
             ) {
-                Text("♡    Necesito ayuda ahora", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    SupportHeartIcon(Color.White, Modifier.size(22.dp))
+                    Text("Necesito ayuda ahora", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                }
             }
         }
         StaggeredEntry(90) {
@@ -1088,7 +1106,11 @@ private fun GroundingScreen(modifier: Modifier) {
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(stepColors[currentStep]).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(stepSymbols[currentStep], fontSize = 34.sp, color = AnclaColors.Teal)
+                if (stepSymbols[currentStep] == "♡") {
+                    SupportHeartIcon(AnclaColors.Teal, Modifier.size(34.dp))
+                } else {
+                    Text(stepSymbols[currentStep], fontSize = 34.sp, color = AnclaColors.Teal)
+                }
                 Text("${currentStep + 1}", style = MaterialTheme.typography.displaySmall, color = AnclaColors.Teal, fontWeight = FontWeight.Bold)
                 Text(steps[currentStep], style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = AnclaColors.Ink)
             }
@@ -1311,7 +1333,11 @@ private fun ActionCard(title: String, detail: String, symbol: String, tint: Colo
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Box(Modifier.size(48.dp).clip(CircleShape).background(tint), contentAlignment = Alignment.Center) {
-                Text(symbol, color = accent, fontSize = 27.sp)
+                if (symbol == "♡") {
+                    SupportHeartIcon(accent, Modifier.size(25.dp))
+                } else {
+                    Text(symbol, color = accent, fontSize = 27.sp)
+                }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = AnclaColors.Ink)
@@ -1330,7 +1356,11 @@ private fun InfoCard(title: String, detail: String, tint: Color = AnclaColors.Te
         shape = RoundedCornerShape(21.dp),
     ) {
         Row(Modifier.padding(17.dp), horizontalArrangement = Arrangement.spacedBy(13.dp), verticalAlignment = Alignment.Top) {
-            Text(symbol, fontSize = 22.sp, color = AnclaColors.Teal)
+            if (symbol == "♡") {
+                SupportHeartIcon(AnclaColors.Teal, Modifier.size(22.dp))
+            } else {
+                Text(symbol, fontSize = 22.sp, color = AnclaColors.Teal)
+            }
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = AnclaColors.Ink)
                 Text(detail, style = MaterialTheme.typography.bodySmall, color = AnclaColors.MutedInk)
