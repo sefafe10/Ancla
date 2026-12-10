@@ -168,60 +168,6 @@ fun AnclaApp() {
         } else {
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.background,
-                bottomBar = {
-                    if (screen !in listOf(Screen.ONBOARDING, Screen.CRISIS, Screen.MOOD, Screen.BREATHING, Screen.GROUNDING, Screen.RELAX, Screen.MINDFUL, Screen.PLAN, Screen.REFUGE, Screen.GOALS, Screen.RESOURCES)) {
-                        Box(
-                            Modifier.fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
-                                .navigationBarsPadding(),
-                        ) {
-                            Row(
-                                Modifier.fillMaxWidth().height(64.dp)
-                                    .shadow(12.dp, RoundedCornerShape(34.dp))
-                                    .clip(RoundedCornerShape(34.dp))
-                                    .background(AnclaColors.Surface)
-                                    .padding(horizontal = 7.dp, vertical = 6.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                listOf(
-                                    Screen.HOME to "Inicio",
-                                    Screen.PROGRESS to "Progreso",
-                                    Screen.MAP to "Buscar",
-                                    Screen.JOURNAL to "Diario",
-                                    Screen.SUPPORT to "Apoyo",
-                                ).forEach { (destination, item) ->
-                                    val label = item
-                                    val selected = screen == destination
-                                    Box(
-                                        Modifier.weight(1f).fillMaxHeight()
-                                            .clip(RoundedCornerShape(28.dp))
-                                            .background(if (selected) AnclaColors.TealTint else Color.Transparent)
-                                            .toggleable(value = selected, onValueChange = { screen = destination }, role = Role.Tab)
-                                            .semantics { contentDescription = label },
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        val iconTint = if (selected) AnclaColors.Teal else AnclaColors.MutedInk
-                                        val iconResource = when (destination) {
-                                            Screen.HOME -> com.ancla.safespace.R.drawable.ic_nav_home
-                                            Screen.PROGRESS -> com.ancla.safespace.R.drawable.ic_nav_statistics
-                                            Screen.MAP -> com.ancla.safespace.R.drawable.ic_nav_search
-                                            Screen.JOURNAL -> com.ancla.safespace.R.drawable.ic_nav_journal
-                                            Screen.SUPPORT -> com.ancla.safespace.R.drawable.ic_nav_support
-                                            else -> com.ancla.safespace.R.drawable.ic_nav_home
-                                        }
-                                        Image(
-                                            painter = painterResource(iconResource),
-                                            contentDescription = null,
-                                            modifier = Modifier.size(27.dp),
-                                            colorFilter = ColorFilter.tint(iconTint),
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
                 topBar = {
                     TopAppBar(
                         colors = TopAppBarDefaults.topAppBarColors(
@@ -247,96 +193,108 @@ fun AnclaApp() {
                     )
                 },
             ) { padding ->
-                AnimatedContent(
-                    targetState = screen,
-                    transitionSpec = {
-                        (fadeIn(tween(260)) + slideInVertically(tween(260)) { it / 24 }) togetherWith
-                            (fadeOut(tween(150)) + slideOutVertically(tween(150)) { -it / 24 })
-                    },
-                    label = "transición de pantalla",
-                ) { destination ->
-                    when (destination) {
-                        Screen.ONBOARDING -> OnboardingScreen(
-                            initial = userData,
-                            modifier = Modifier.padding(padding),
-                            onContinue = { persist(it, Screen.HOME) },
-                            onSkip = { persist(userData.copy(countryCode = "UNSET", customNumber = "", customEmergencyNumber = ""), Screen.HOME) },
-                        )
-                        Screen.HOME -> HomeScreen(
-                            modifier = Modifier.padding(padding),
-                            onCrisis = { screen = Screen.CRISIS },
-                            onBreathing = { screen = Screen.BREATHING },
-                            onGrounding = { screen = Screen.GROUNDING },
-                            onPlan = { screen = Screen.PLAN },
-                            onRefuge = { screen = Screen.REFUGE },
-                            onMap = { screen = Screen.MAP },
-                            moodToday = userData.moodEntries.find { it.day == LocalDate.now().toEpochDay() },
-                            onMood = { mood -> selectedMoodDraft = mood; screen = Screen.MOOD },
-                        )
-                        Screen.CRISIS -> CrisisScreen(
-                            userData = userData,
-                            modifier = Modifier.padding(padding),
-                            onSetup = { screen = Screen.ONBOARDING },
-                            onPlan = { screen = Screen.PLAN },
-                            onRefuge = { screen = Screen.REFUGE },
-                            onBreathing = { screen = Screen.BREATHING },
-                            onGrounding = { screen = Screen.GROUNDING },
-                        )
-                        Screen.BREATHING -> BreathingScreen(Modifier.padding(padding))
-                        Screen.MOOD -> MoodCheckInScreen(
-                            initial = userData.moodEntries.find { it.day == LocalDate.now().toEpochDay() },
-                            preferredMood = selectedMoodDraft,
-                            modifier = Modifier.padding(padding),
-                            onSave = { entry ->
-                                selectedMoodDraft = null
-                                persist(userData.copy(moodEntries = (userData.moodEntries.filterNot { it.day == entry.day } + entry).sortedBy { it.day }), Screen.HOME)
-                            },
-                        )
-                        Screen.PROGRESS -> MoodProgressScreen(userData.moodEntries, Modifier.padding(padding))
-                        Screen.JOURNAL -> JournalScreen(
-                            entries = userData.journalEntries,
-                            modifier = Modifier.padding(padding),
-                            onSave = { entry -> persist(userData.copy(journalEntries = listOf(entry) + userData.journalEntries), Screen.JOURNAL) },
-                            onDelete = { entry -> persist(userData.copy(journalEntries = userData.journalEntries - entry)) },
-                        )
-                        Screen.SUPPORT -> SupportHubScreen(
-                            contacts = userData.supportContacts, modifier = Modifier.padding(padding),
-                            onPlan = { screen = Screen.PLAN }, onRefuge = { screen = Screen.REFUGE }, onMap = { screen = Screen.MAP }, onBreathing = { screen = Screen.BREATHING },
-                            onGrounding = { screen = Screen.GROUNDING }, onRelax = { screen = Screen.RELAX }, onMindful = { screen = Screen.MINDFUL },
-                            onGoals = { screen = Screen.GOALS }, onResources = { screen = Screen.RESOURCES },
-                            onSaveContact = { updated -> persist(userData.copy(supportContacts = updated)) },
-                            onEraseData = {
-                                scope.launch {
-                                    runCatching { store.clear() }
-                                        .onSuccess { userData = UserData(); screen = Screen.ONBOARDING; saveError = null; dataLoadFailed = false }
-                                        .onFailure { saveError = "No se pudieron eliminar todos los datos locales. Inténtalo de nuevo." }
-                                }
-                            },
-                        )
-                        Screen.RELAX -> GuidedPracticeScreen("Relajación muscular suave", "Puedes saltarte cualquier zona y parar si algo te incomoda.", listOf("Acomódate y nota el apoyo de tu cuerpo.", "Tensa suavemente las manos durante unos segundos; después suéltalas.", "Sube los hombros con suavidad y deja que bajen.", "Aprieta ligeramente los pies y relájalos.", "Observa cómo te sientes ahora, sin tener que cambiar nada."), Modifier.padding(padding), onFinish = { screen = Screen.HOME })
-                        Screen.MINDFUL -> GuidedPracticeScreen("Pausa de atención plena", "No necesitas dejar la mente en blanco.", listOf("Haz una pausa y nota dónde estás.", "Siente el contacto de tus pies con el suelo.", "Escucha tres sonidos, cercanos o lejanos.", "Observa un pensamiento como algo que pasa por tu mente.", "Elige una pequeña acción que te cuide ahora."), Modifier.padding(padding), onFinish = { screen = Screen.HOME })
-                        Screen.GOALS -> GoalsScreen(userData.completedGoals, Modifier.padding(padding), { done -> persist(userData.copy(completedGoals = done)) })
-                        Screen.RESOURCES -> ResourcesScreen(Modifier.padding(padding))
-                        Screen.GROUNDING -> GroundingScreen(Modifier.padding(padding))
-                        Screen.PLAN -> SafetyPlanScreen(
-                            initial = userData.safetyPlan,
-                            modifier = Modifier.padding(padding),
-                            onSave = { plan -> persist(userData.copy(safetyPlan = plan)) },
-                        )
-                        Screen.REFUGE -> RefugeScreen(
-                            notes = userData.refugeNotes,
-                            modifier = Modifier.padding(padding),
-                            onSave = { note ->
-                                val updated = if (userData.refugeNotes.any { it.id == note.id }) {
-                                    userData.refugeNotes.map { if (it.id == note.id) note else it }
-                                } else {
-                                    (listOf(note) + userData.refugeNotes).take(20)
-                                }
-                                persist(userData.copy(refugeNotes = updated))
-                            },
-                            onDelete = { note -> persist(userData.copy(refugeNotes = userData.refugeNotes.filterNot { it.id == note.id })) },
-                        )
-                        Screen.MAP -> SupportMapScreen(Modifier.padding(padding))
+                Box(Modifier.fillMaxSize()) {
+                    AnimatedContent(
+                        targetState = screen,
+                        transitionSpec = {
+                            (fadeIn(tween(260)) + slideInVertically(tween(260)) { it / 24 }) togetherWith
+                                (fadeOut(tween(150)) + slideOutVertically(tween(150)) { -it / 24 })
+                        },
+                        label = "transición de pantalla",
+                    ) { destination ->
+                        when (destination) {
+                            Screen.ONBOARDING -> OnboardingScreen(
+                                initial = userData,
+                                modifier = Modifier.padding(padding),
+                                onContinue = { persist(it, Screen.HOME) },
+                                onSkip = { persist(userData.copy(countryCode = "UNSET", customNumber = "", customEmergencyNumber = ""), Screen.HOME) },
+                            )
+                            Screen.HOME -> HomeScreen(
+                                modifier = Modifier.padding(padding),
+                                onCrisis = { screen = Screen.CRISIS },
+                                onBreathing = { screen = Screen.BREATHING },
+                                onGrounding = { screen = Screen.GROUNDING },
+                                onPlan = { screen = Screen.PLAN },
+                                onRefuge = { screen = Screen.REFUGE },
+                                onMap = { screen = Screen.MAP },
+                                moodToday = userData.moodEntries.find { it.day == LocalDate.now().toEpochDay() },
+                                onMood = { mood -> selectedMoodDraft = mood; screen = Screen.MOOD },
+                            )
+                            Screen.CRISIS -> CrisisScreen(
+                                userData = userData,
+                                modifier = Modifier.padding(padding),
+                                onSetup = { screen = Screen.ONBOARDING },
+                                onPlan = { screen = Screen.PLAN },
+                                onRefuge = { screen = Screen.REFUGE },
+                                onBreathing = { screen = Screen.BREATHING },
+                                onGrounding = { screen = Screen.GROUNDING },
+                            )
+                            Screen.BREATHING -> BreathingScreen(Modifier.padding(padding))
+                            Screen.MOOD -> MoodCheckInScreen(
+                                initial = userData.moodEntries.find { it.day == LocalDate.now().toEpochDay() },
+                                preferredMood = selectedMoodDraft,
+                                modifier = Modifier.padding(padding),
+                                onSave = { entry ->
+                                    selectedMoodDraft = null
+                                    persist(userData.copy(moodEntries = (userData.moodEntries.filterNot { it.day == entry.day } + entry).sortedBy { it.day }), Screen.HOME)
+                                },
+                            )
+                            Screen.PROGRESS -> MoodProgressScreen(userData.moodEntries, Modifier.padding(padding))
+                            Screen.JOURNAL -> JournalScreen(
+                                entries = userData.journalEntries,
+                                modifier = Modifier.padding(padding),
+                                onSave = { entry -> persist(userData.copy(journalEntries = listOf(entry) + userData.journalEntries), Screen.JOURNAL) },
+                                onDelete = { entry -> persist(userData.copy(journalEntries = userData.journalEntries - entry)) },
+                            )
+                            Screen.SUPPORT -> SupportHubScreen(
+                                contacts = userData.supportContacts, modifier = Modifier.padding(padding),
+                                onPlan = { screen = Screen.PLAN }, onRefuge = { screen = Screen.REFUGE }, onMap = { screen = Screen.MAP }, onBreathing = { screen = Screen.BREATHING },
+                                onGrounding = { screen = Screen.GROUNDING }, onRelax = { screen = Screen.RELAX }, onMindful = { screen = Screen.MINDFUL },
+                                onGoals = { screen = Screen.GOALS }, onResources = { screen = Screen.RESOURCES },
+                                onSaveContact = { updated -> persist(userData.copy(supportContacts = updated)) },
+                                onEraseData = {
+                                    scope.launch {
+                                        runCatching { store.clear() }
+                                            .onSuccess { userData = UserData(); screen = Screen.ONBOARDING; saveError = null; dataLoadFailed = false }
+                                            .onFailure { saveError = "No se pudieron eliminar todos los datos locales. Inténtalo de nuevo." }
+                                    }
+                                },
+                            )
+                            Screen.RELAX -> GuidedPracticeScreen("Relajación muscular suave", "Puedes saltarte cualquier zona y parar si algo te incomoda.", listOf("Acomódate y nota el apoyo de tu cuerpo.", "Tensa suavemente las manos durante unos segundos; después suéltalas.", "Sube los hombros con suavidad y deja que bajen.", "Aprieta ligeramente los pies y relájalos.", "Observa cómo te sientes ahora, sin tener que cambiar nada."), Modifier.padding(padding), onFinish = { screen = Screen.HOME })
+                            Screen.MINDFUL -> GuidedPracticeScreen("Pausa de atención plena", "No necesitas dejar la mente en blanco.", listOf("Haz una pausa y nota dónde estás.", "Siente el contacto de tus pies con el suelo.", "Escucha tres sonidos, cercanos o lejanos.", "Observa un pensamiento como algo que pasa por tu mente.", "Elige una pequeña acción que te cuide ahora."), Modifier.padding(padding), onFinish = { screen = Screen.HOME })
+                            Screen.GOALS -> GoalsScreen(userData.completedGoals, Modifier.padding(padding), { done -> persist(userData.copy(completedGoals = done)) })
+                            Screen.RESOURCES -> ResourcesScreen(Modifier.padding(padding))
+                            Screen.GROUNDING -> GroundingScreen(Modifier.padding(padding))
+                            Screen.PLAN -> SafetyPlanScreen(
+                                initial = userData.safetyPlan,
+                                modifier = Modifier.padding(padding),
+                                onSave = { plan -> persist(userData.copy(safetyPlan = plan)) },
+                            )
+                            Screen.REFUGE -> RefugeScreen(
+                                notes = userData.refugeNotes,
+                                modifier = Modifier.padding(padding),
+                                onSave = { note ->
+                                    val updated = if (userData.refugeNotes.any { it.id == note.id }) {
+                                        userData.refugeNotes.map { if (it.id == note.id) note else it }
+                                    } else {
+                                        (listOf(note) + userData.refugeNotes).take(20)
+                                    }
+                                    persist(userData.copy(refugeNotes = updated))
+                                },
+                                onDelete = { note -> persist(userData.copy(refugeNotes = userData.refugeNotes.filterNot { it.id == note.id })) },
+                            )
+                            Screen.MAP -> SupportMapScreen(Modifier.padding(padding))
+                        }
+                    }
+                    if (screen !in listOf(Screen.ONBOARDING, Screen.CRISIS, Screen.MOOD, Screen.BREATHING, Screen.GROUNDING, Screen.RELAX, Screen.MINDFUL, Screen.PLAN, Screen.REFUGE, Screen.GOALS, Screen.RESOURCES)) {
+                        Box(
+                            Modifier.align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                                .navigationBarsPadding(),
+                        ) {
+                            FloatingNavigationMenu(current = screen, onNavigate = { screen = it })
+                        }
                     }
                 }
             }
@@ -365,6 +323,53 @@ fun AnclaApp() {
                             }
                         }) { Text("Borrar datos y empezar de nuevo") }
                     }) else null,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FloatingNavigationMenu(current: Screen, onNavigate: (Screen) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().height(64.dp)
+            .shadow(12.dp, RoundedCornerShape(34.dp))
+            .clip(RoundedCornerShape(34.dp))
+            .background(AnclaColors.Surface)
+            .padding(horizontal = 7.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        listOf(
+            Screen.HOME to "Inicio",
+            Screen.PROGRESS to "Progreso",
+            Screen.MAP to "Buscar",
+            Screen.JOURNAL to "Diario",
+            Screen.SUPPORT to "Apoyo",
+        ).forEach { (destination, label) ->
+            val selected = current == destination
+            Box(
+                Modifier.weight(1f).fillMaxHeight()
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(if (selected) AnclaColors.TealTint else Color.Transparent)
+                    .toggleable(value = selected, onValueChange = { onNavigate(destination) }, role = Role.Tab)
+                    .semantics { contentDescription = label },
+                contentAlignment = Alignment.Center,
+            ) {
+                val iconTint = if (selected) AnclaColors.Teal else AnclaColors.MutedInk
+                val iconResource = when (destination) {
+                    Screen.HOME -> com.ancla.safespace.R.drawable.ic_nav_home
+                    Screen.PROGRESS -> com.ancla.safespace.R.drawable.ic_nav_statistics
+                    Screen.MAP -> com.ancla.safespace.R.drawable.ic_nav_search
+                    Screen.JOURNAL -> com.ancla.safespace.R.drawable.ic_nav_journal
+                    Screen.SUPPORT -> com.ancla.safespace.R.drawable.ic_nav_support
+                    else -> com.ancla.safespace.R.drawable.ic_nav_home
+                }
+                Image(
+                    painter = painterResource(iconResource),
+                    contentDescription = null,
+                    modifier = Modifier.size(27.dp),
+                    colorFilter = ColorFilter.tint(iconTint),
                 )
             }
         }
