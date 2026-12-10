@@ -17,16 +17,16 @@ El formulario no envía nada mientras `VITE_FEEDBACK_ENABLED` no sea `true`; el 
 
 1. La app web «Ancla web» ya está registrada en Firebase. Sus valores públicos (API key web, project ID y app ID) están en `.env.local`; no añadir credenciales de servidor ni claves privadas al repositorio.
 2. Cloud Firestore ya está creado en la región `europe-southwest1` (Madrid), en modo de producción. Las reglas iniciales deniegan todo acceso de clientes. Aún hay que desplegar `firestore.rules`, que solo aceptará la categoría, el texto limitado y una marca de tiempo del servidor, y bloqueará lectura, actualización y borrado desde el sitio.
-3. Configurar reCAPTCHA Enterprise, registrar la aplicación en App Check y añadir la clave pública de sitio a `.env.local`. Activar la aplicación de App Check para Firestore y comprobar métricas antes de exigirla.
+3. reCAPTCHA Enterprise está configurado con una clave de sitio para `ancla-222e2.web.app` y `ancla-222e2.firebaseapp.com`; «Ancla web» está registrada en App Check con Fraud Defense (umbral medio, 0,5; TTL de una hora). La clave se guarda solo en `.env.local`. Firestore sigue en «No se aplica» (sin enforcement), porque no hay feedback activo ni tráfico que validar. Si se habilita más adelante, comprobar las métricas antes de exigir App Check.
 4. Decidir y publicar la conservación de comentarios, completar los datos del responsable y revisar el aviso de privacidad antes de permitir envíos.
 5. No pedir nombre, correo ni teléfono en el formulario. Mantener el aviso que prohíbe compartir datos personales o de salud; este canal no es para emergencias.
 
-No se ha enviado feedback de prueba ni se ha ejecutado ningún despliegue. El feedback seguirá deshabilitado hasta que se complete la configuración de App Check y la revisión de privacidad y conservación.
+No se ha enviado feedback de prueba ni se ha ejecutado ningún despliegue. El feedback seguirá deshabilitado hasta que se desplieguen las reglas, se complete la revisión de privacidad y conservación y se decida expresamente abrir la recepción de comentarios.
 
 ## Firebase Hosting
 
 1. Proyecto seleccionado en `.firebaserc` como `ancla-222e2`. El sitio de Hosting `ancla-222e2` ya está aprovisionado (`https://ancla-222e2.web.app`), pero todavía no tiene contenido publicado.
-2. El proyecto permanece en el plan Spark, sin facturación vinculada; comprobar cuotas y precios antes de activar servicios que puedan generar cargos.
+2. El proyecto permanece en el plan Spark, sin facturación vinculada. No se inició la prueba de crédito de Google Cloud ni se vinculó una cuenta de facturación. App Check usa reCAPTCHA Enterprise Essentials; sin facturación no se puede generar un cargo, aunque al alcanzar límites de cuota las solicitudes pueden fallar o dejar de estar disponibles.
 3. Completar la revisión de textos, privacidad, contacto técnico y estado de publicación.
 4. Ejecutar `npm run site:build` y probar la carpeta `website/dist/` antes de cualquier despliegue.
 5. Desplegar solo tras revisar el contenido y autorizar explícitamente la publicación.
@@ -34,4 +34,4 @@ No se ha enviado feedback de prueba ni se ha ejecutado ningún despliegue. El fe
 
 Firebase Hosting permanece sin despliegue. La descarga aparece como «todavía no disponible» porque no existe un APK release firmado/verificado; no enlazar APK de depuración.
 
-Las cuotas gratuitas pueden tener límites y los planes con uso adicional pueden generar costes. Confirmar los importes vigentes en https://firebase.google.com/pricing antes de cualquier despliegue o cambio de plan.
+Las cuotas gratuitas tienen límites y la disponibilidad puede detenerse al alcanzarlos. No cambiar a Blaze ni vincular facturación sin una decisión expresa del propietario.
