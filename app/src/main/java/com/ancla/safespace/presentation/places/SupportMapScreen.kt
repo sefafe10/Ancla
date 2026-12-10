@@ -5,7 +5,15 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,6 +52,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -86,6 +99,12 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
     var permissionDenied by remember { mutableStateOf(false) }
     var radiusKm by remember { mutableFloatStateOf(3f) }
     var activeRadiusKm by remember { mutableIntStateOf(3) }
+    var privacyExpanded by remember { mutableStateOf(false) }
+    val privacyArrowRotation by animateFloatAsState(
+        targetValue = if (privacyExpanded) 180f else 0f,
+        animationSpec = tween(durationMillis = 220),
+        label = "rotación del aviso de ubicación",
+    )
 
     fun searchPoint(point: GeoPoint) {
         val requestedRadiusKm = radiusKm.roundToInt()
@@ -190,17 +209,40 @@ fun SupportMapScreen(modifier: Modifier = Modifier) {
         }
 
         Card(
+            onClick = { privacyExpanded = !privacyExpanded },
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = AnclaColors.GoldTint),
+            colors = CardDefaults.cardColors(containerColor = AnclaColors.GoldTint.copy(alpha = 0.42f)),
             shape = RoundedCornerShape(18.dp),
+            border = BorderStroke(1.dp, AnclaColors.GoldTint.copy(alpha = 0.65f)),
         ) {
-            Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("Sobre tu ubicación", style = MaterialTheme.typography.titleSmall, color = AnclaColors.Ink, fontWeight = FontWeight.Bold)
-                Text(
-                    "Si escribes una localidad, Photon (Komoot) recibe ese texto y luego el centro aproximado, el radio y las categorías consultadas. Si eliges «Buscar cerca de mí», recibe tu ubicación aproximada, el radio y esas categorías. El servicio recibe también tu IP. La búsqueda consulta OpenStreetMap. Ancla no envía tu plan, contactos, diario ni registros de ánimo, y no conserva tu ubicación ni las búsquedas. Si abres una ficha, Google Maps recibe los datos de ese centro.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AnclaColors.Ink,
-                )
+            Column {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PrivacyInfoIcon()
+                    Text(
+                        "Sobre tu ubicación",
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = AnclaColors.Ink,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    PrivacyDisclosureArrow(privacyArrowRotation)
+                }
+                AnimatedVisibility(
+                    visible = privacyExpanded,
+                    enter = expandVertically(animationSpec = tween(240)) + fadeIn(animationSpec = tween(180)),
+                    exit = shrinkVertically(animationSpec = tween(200)) + fadeOut(animationSpec = tween(140)),
+                ) {
+                    Text(
+                        "Si escribes una localidad, Photon (Komoot) recibe ese texto y luego el centro aproximado, el radio y las categorías consultadas. Si eliges «Buscar cerca de mí», recibe tu ubicación aproximada, el radio y esas categorías. El servicio recibe también tu IP. La búsqueda consulta OpenStreetMap. Ancla no envía tu plan, contactos, diario ni registros de ánimo, y no conserva tu ubicación ni las búsquedas. Si abres una ficha, Google Maps recibe los datos de ese centro.",
+                        modifier = Modifier.fillMaxWidth().padding(start = 45.dp, end = 15.dp, bottom = 15.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = AnclaColors.Ink,
+                    )
+                }
             }
         }
 
@@ -403,6 +445,48 @@ private fun PlaceCard(
                 Text("Ver ficha en Google Maps  →", fontWeight = FontWeight.SemiBold)
             }
         }
+    }
+}
+
+@Composable
+private fun PrivacyInfoIcon() {
+    Canvas(Modifier.size(20.dp)) {
+        val center = Offset(size.width / 2f, size.height / 2f)
+        val strokeWidth = 1.8.dp.toPx()
+        drawCircle(
+            color = AnclaColors.Teal,
+            radius = size.minDimension * 0.43f,
+            center = center,
+            style = Stroke(width = strokeWidth),
+        )
+        drawCircle(
+            color = AnclaColors.Teal,
+            radius = strokeWidth * 0.62f,
+            center = Offset(center.x, size.height * 0.33f),
+        )
+        drawLine(
+            color = AnclaColors.Teal,
+            start = Offset(center.x, size.height * 0.48f),
+            end = Offset(center.x, size.height * 0.72f),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+@Composable
+private fun PrivacyDisclosureArrow(rotation: Float) {
+    Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = rotation }) {
+        val path = Path().apply {
+            moveTo(size.width * 0.25f, size.height * 0.38f)
+            lineTo(size.width * 0.5f, size.height * 0.62f)
+            lineTo(size.width * 0.75f, size.height * 0.38f)
+        }
+        drawPath(
+            path = path,
+            color = AnclaColors.MutedInk,
+            style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round),
+        )
     }
 }
 
