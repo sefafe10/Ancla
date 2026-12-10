@@ -14,6 +14,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -25,6 +26,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,15 +39,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
@@ -217,7 +222,6 @@ fun AnclaApp() {
                                 initial = userData,
                                 modifier = Modifier.padding(padding),
                                 onContinue = { persist(it, Screen.HOME) },
-                                onSkip = { persist(userData.copy(countryCode = "UNSET", customNumber = "", customEmergencyNumber = ""), Screen.HOME) },
                             )
                             Screen.HOME -> HomeScreen(
                                 modifier = Modifier.padding(padding),
@@ -392,53 +396,257 @@ private fun FloatingNavigationMenu(current: Screen, onNavigate: (Screen) -> Unit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun OnboardingScreen(initial: UserData, modifier: Modifier, onContinue: (UserData) -> Unit, onSkip: () -> Unit) {
+private fun OnboardingScreen(initial: UserData, modifier: Modifier, onContinue: (UserData) -> Unit) {
     var selectedCode by remember { mutableStateOf(initial.countryCode.ifBlank { "UNSET" }) }
     var customNumber by remember { mutableStateOf(initial.customNumber) }
     var customEmergency by remember { mutableStateOf(initial.customEmergencyNumber) }
     var expanded by remember { mutableStateOf(false) }
     var inputError by remember { mutableStateOf(false) }
+    var step by remember { mutableStateOf(0) }
+    val stepCount = 4
+    val progress by animateFloatAsState(
+        targetValue = step.toFloat() / stepCount,
+        animationSpec = tween(650, easing = FastOutSlowInEasing),
+        label = "avance de la bienvenida",
+    )
     val selected = EmergencyHotlines.countries.find { it.code == selectedCode }
         ?: if (selectedCode == "OT") EmergencyHotlines.custom else EmergencyHotlines.unconfigured
     val isCustom = selectedCode == "OT"
 
+    BackHandler(enabled = step > 0) { step-- }
+
     Column(
         modifier.fillMaxSize().background(
             Brush.verticalGradient(listOf(AnclaColors.Canvas, Color(0xFFFFF2E7), AnclaColors.Canvas)),
-        ).anclaVerticalScroll(rememberScrollState(), horizontalPadding = 22.dp, verticalPadding = 22.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        ),
     ) {
-        WelcomeBanner(
-            title = "Un lugar para volver a ti",
-            detail = "No tienes que resolverlo todo ahora. Vamos paso a paso.",
-        )
-        Text("Empecemos por lo esencial", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        InfoCard("Tu espacio, a tu ritmo", "Tus datos se guardan cifrados en este dispositivo. Puedes cambiar estas opciones más adelante.", AnclaColors.TealTint, "✦")
-        MascotMessageCard("¡Hola! Soy Anclita", "Elige tu país para ver recursos verificados, o continúa sin configurarlos. Mientras, practico una voltereta.", MascotMood.GREETING)
-        ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-            OutlinedTextField(
-                value = selected.country,
-                onValueChange = {},
-                readOnly = true,
-                label = { Text("País o región") },
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                modifier = Modifier.menuAnchor().fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-            )
-            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                (listOf(EmergencyHotlines.unconfigured) + EmergencyHotlines.countries + EmergencyHotlines.custom).forEach { country ->
-                    DropdownMenuItem(
-                        text = { Text(country.country) },
-                        onClick = { selectedCode = country.code; expanded = false; inputError = false },
-                    )
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            OnboardingProgress(step = step, totalSteps = stepCount, progress = progress)
+            AnimatedContent(
+                targetState = step,
+                transitionSpec = {
+                    if (targetState >= initialState) {
+                        (fadeIn(tween(320)) + slideInVertically(tween(320)) { it / 7 }) togetherWith
+                            (fadeOut(tween(170)) + slideOutVertically(tween(170)) { -it / 9 })
+                    } else {
+                        (fadeIn(tween(320)) + slideInVertically(tween(320)) { -it / 7 }) togetherWith
+                            (fadeOut(tween(170)) + slideOutVertically(tween(170)) { it / 9 })
+                    }
+                },
+                label = "pasos de bienvenida",
+            ) { visibleStep ->
+                Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    when (visibleStep) {
+                        0 -> OnboardingWelcomePage()
+                        1 -> OnboardingPrivacyPage()
+                        2 -> OnboardingLocationPage(
+                            selected = selected,
+                            selectedCode = selectedCode,
+                            customNumber = customNumber,
+                            customEmergency = customEmergency,
+                            expanded = expanded,
+                            inputError = inputError,
+                            onExpand = { expanded = it },
+                            onCountrySelected = { selectedCode = it; expanded = false; inputError = false },
+                            onCustomNumber = { customNumber = it; inputError = false },
+                            onCustomEmergency = { customEmergency = it; inputError = false },
+                        )
+                        3 -> OnboardingUrgentHelpPage()
+                        else -> OnboardingReadyPage()
+                    }
                 }
             }
         }
-        if (isCustom) {
-            Text("Ancla no puede comprobar los números introducidos manualmente. Verifica su cobertura y vigencia con una fuente local de confianza.", style = MaterialTheme.typography.bodySmall, color = AnclaColors.MutedInk)
+
+        Column(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 22.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (step < stepCount) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = if (step == 0) Arrangement.End else Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (step > 0) {
+                        TextButton(onClick = { step-- }) { Text("Atrás", color = AnclaColors.Teal) }
+                    }
+                    Button(
+                        onClick = {
+                            if (step == 2 && isCustom && (customNumber.isBlank() || customEmergency.isBlank())) {
+                                inputError = true
+                            } else {
+                                step++
+                            }
+                        },
+                        modifier = Modifier.widthIn(min = 156.dp).height(54.dp),
+                        shape = RoundedCornerShape(18.dp),
+                    ) {
+                        Text(
+                            when {
+                                step == 2 && selectedCode == "UNSET" -> "Seguir sin configurar"
+                                step == 2 && isCustom -> "Guardar recursos"
+                                step == 3 -> "Continuar"
+                                else -> "Siguiente"
+                            },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            } else {
+                Button(
+                    onClick = {
+                        onContinue(
+                            initial.copy(
+                                countryCode = selectedCode,
+                                customNumber = customNumber.trim(),
+                                customEmergencyNumber = customEmergency.trim(),
+                            ),
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    shape = RoundedCornerShape(18.dp),
+                ) { Text("Entrar en Ancla") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OnboardingProgress(step: Int, totalSteps: Int, progress: Float) {
+    Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(if (step == totalSteps) "¡Todo listo!" else "Un paso cada vez", style = MaterialTheme.typography.labelLarge, color = AnclaColors.Teal, fontWeight = FontWeight.SemiBold)
+            Text("${(progress * 100).toInt()}%", style = MaterialTheme.typography.labelMedium, color = AnclaColors.MutedInk)
+        }
+        BoxWithConstraints(Modifier.fillMaxWidth().height(48.dp)) {
+            val mascotSize = 42.dp
+            BoxWithConstraints(
+                Modifier.fillMaxWidth().padding(horizontal = mascotSize / 2).height(6.dp).align(Alignment.CenterStart)
+                    .clip(CircleShape).background(AnclaColors.TealTint),
+            ) {
+                Box(
+                    Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight()
+                        .clip(CircleShape).background(Brush.horizontalGradient(listOf(AnclaColors.Teal, Color(0xFF72AA8A)))),
+                )
+            }
+            Box(
+                Modifier.offset(x = (maxWidth - mascotSize) * progress.coerceIn(0f, 1f))
+                    .size(mascotSize).shadow(5.dp, CircleShape).clip(CircleShape)
+                    .background(AnclaColors.Surface).border(1.dp, AnclaColors.TealTint, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                AnclaMascot(
+                    if (step == totalSteps) MascotMood.JOYFUL else MascotMood.GREETING,
+                    Modifier.size(39.dp),
+                )
+            }
+        }
+        Text(
+            if (step == totalSteps) "Ya puedes empezar" else "Paso ${step + 1} de $totalSteps",
+            style = MaterialTheme.typography.labelSmall,
+            color = AnclaColors.MutedInk,
+        )
+    }
+}
+
+@Composable
+private fun OnboardingWelcomePage() {
+    WelcomeBanner(
+        title = "Un lugar para volver a ti",
+        detail = "No tienes que resolverlo todo ahora. Vamos paso a paso.",
+    )
+    OnboardingFeatureCard(
+        title = "Tu espacio para cuidarte",
+        detail = "Registra cómo te sientes, prueba ejercicios breves y prepara un plan para momentos difíciles.",
+        color = AnclaColors.TealTint,
+        symbol = "✦",
+    )
+    MascotMessageCard(
+        "¡Hola! Soy Anclita",
+        "Te acompaño mientras conoces tu espacio. Ya estoy lista para avanzar contigo.",
+        MascotMood.GREETING,
+    )
+}
+
+@Composable
+private fun OnboardingPrivacyPage() {
+    OnboardingPageHeader(
+        eyebrow = "Tu espacio",
+        title = "A tu ritmo y con privacidad",
+        detail = "Tú decides qué compartir y cuándo.",
+        tint = AnclaColors.LilacTint,
+        symbol = "♡",
+    )
+    InfoCard(
+        "Tus datos se guardan cifrados",
+        "La información personal de Ancla se conserva cifrada en este dispositivo. No necesitas crear una cuenta y Ancla no envía mensajes ni alertas automáticamente.",
+        AnclaColors.TealTint,
+        "✦",
+    )
+    Text(
+        "Puedes cambiar tus opciones y borrar tus datos desde Apoyo.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = AnclaColors.MutedInk,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun OnboardingLocationPage(
+    selected: com.ancla.safespace.domain.model.CountryHotline,
+    selectedCode: String,
+    customNumber: String,
+    customEmergency: String,
+    expanded: Boolean,
+    inputError: Boolean,
+    onExpand: (Boolean) -> Unit,
+    onCountrySelected: (String) -> Unit,
+    onCustomNumber: (String) -> Unit,
+    onCustomEmergency: (String) -> Unit,
+) {
+    OnboardingPageHeader(
+        eyebrow = "Recursos de ayuda",
+        title = "Elige tu país o región",
+        detail = "Así podremos mostrar los teléfonos adecuados cuando abras Ayuda ahora.",
+        tint = AnclaColors.GoldTint,
+        symbol = "⌖",
+    )
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = onExpand) {
+        OutlinedTextField(
+            value = selected.country,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text("País o región") },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            modifier = Modifier.menuAnchor().fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { onExpand(false) }) {
+            (listOf(EmergencyHotlines.unconfigured) + EmergencyHotlines.countries + EmergencyHotlines.custom).forEach { country ->
+                DropdownMenuItem(
+                    text = { Text(country.country) },
+                    onClick = { onCountrySelected(country.code) },
+                )
+            }
+        }
+    }
+    when {
+        selectedCode == "OT" -> {
+            InfoCard(
+                "Añade recursos que conozcas",
+                "Ancla no puede verificar los números que introduzcas. Comprueba su cobertura y vigencia con una fuente local de confianza.",
+                AnclaColors.GoldTint,
+                "✦",
+            )
             OutlinedTextField(
                 value = customNumber,
-                onValueChange = { customNumber = it; inputError = false },
+                onValueChange = onCustomNumber,
                 label = { Text("Teléfono local de apoyo") },
                 supportingText = { Text("Escribe una línea de ayuda que conozcas en tu zona.") },
                 modifier = Modifier.fillMaxWidth(),
@@ -446,30 +654,131 @@ private fun OnboardingScreen(initial: UserData, modifier: Modifier, onContinue: 
             )
             OutlinedTextField(
                 value = customEmergency,
-                onValueChange = { customEmergency = it; inputError = false },
+                onValueChange = onCustomEmergency,
                 label = { Text("Emergencias de tu zona") },
                 supportingText = { Text("Por ejemplo, el número local de emergencias.") },
                 modifier = Modifier.fillMaxWidth(),
                 isError = inputError && customEmergency.isBlank(),
             )
-        } else if (selectedCode == "UNSET") {
-            InfoCard("Recursos sin configurar", "No mostraremos teléfonos de otro país. Puedes elegirlos más tarde en Ayuda ahora.", AnclaColors.GoldTint, "✦")
-        } else {
+            if (inputError) Text("Completa los dos números para guardar estos recursos.", color = AnclaColors.Rose, style = MaterialTheme.typography.bodySmall)
+        }
+        selectedCode == "UNSET" -> InfoCard(
+            "Puedes hacerlo más tarde",
+            "Si continúas sin configurar un país, no mostraremos teléfonos de otra región. Podrás elegirlo después en Ayuda ahora.",
+            AnclaColors.GoldTint,
+            "✦",
+        )
+        else -> {
             InfoCard("Línea de apoyo", "${selected.service}  ·  ${selected.number}", AnclaColors.TealTint, "♡")
             InfoCard("Emergencias", selected.emergencyNumber, AnclaColors.GoldTint, "✦")
         }
-        Text("Si existe peligro inmediato, contacta con emergencias locales o acude a urgencias. Esta app no sustituye a un profesional.", style = MaterialTheme.typography.bodySmall, color = AnclaColors.MutedInk)
-        TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth()) {
-            Text("Omitir por ahora y completar más tarde", color = AnclaColors.Teal)
+    }
+}
+
+@Composable
+private fun OnboardingUrgentHelpPage() {
+    OnboardingPageHeader(
+        eyebrow = "Ayuda urgente",
+        title = "Si hay peligro inmediato",
+        detail = "Pide ayuda en persona ahora. No tienes que atravesar una emergencia a solas.",
+        tint = AnclaColors.RoseTint,
+        symbol = "♡",
+    )
+    InfoCard(
+        "Contacta con emergencias locales",
+        "Llama al número de emergencias de tu zona o acude a urgencias. Si puedes, avisa también a alguien de confianza para que te acompañe.",
+        AnclaColors.RoseTint,
+        "＋",
+    )
+    Text(
+        "Ancla ofrece herramientas de autocuidado e información de apoyo; no sustituye a un profesional ni atiende emergencias.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = AnclaColors.MutedInk,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
+}
+
+@Composable
+private fun OnboardingReadyPage() {
+    val celebration = rememberInfiniteTransition(label = "celebración de Anclita")
+    val pulse by celebration.animateFloat(
+        initialValue = 0.94f,
+        targetValue = 1.06f,
+        animationSpec = infiniteRepeatable(tween(1_400, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "pulso de bienvenida",
+    )
+    val orbit by celebration.animateFloat(
+        initialValue = -8f,
+        targetValue = 8f,
+        animationSpec = infiniteRepeatable(tween(2_000, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "brillos de bienvenida",
+    )
+    Column(
+        Modifier.fillMaxWidth().padding(top = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Box(Modifier.fillMaxWidth().height(224.dp), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.size(184.dp).graphicsLayer { scaleX = pulse; scaleY = pulse }
+                    .background(Brush.radialGradient(listOf(AnclaColors.TealTint, AnclaColors.TealTint.copy(alpha = 0.22f), Color.Transparent)), CircleShape),
+            )
+            Box(
+                Modifier.size(190.dp).rotate(orbit).border(1.dp, AnclaColors.TealTint.copy(alpha = 0.9f), CircleShape),
+            )
+            Text("✦", Modifier.align(Alignment.TopCenter).offset(x = (-65).dp, y = 35.dp).graphicsLayer { rotationZ = orbit }, color = AnclaColors.Gold, fontSize = 25.sp)
+            Text("✦", Modifier.align(Alignment.BottomCenter).offset(x = 66.dp, y = (-34).dp).graphicsLayer { rotationZ = -orbit }, color = AnclaColors.Teal, fontSize = 20.sp)
+            AnclaMascot(MascotMood.JOYFUL, Modifier.size(160.dp))
         }
-        Button(
-            onClick = {
-                if (isCustom && (customNumber.isBlank() || customEmergency.isBlank())) inputError = true
-                else onContinue(initial.copy(countryCode = selectedCode, customNumber = customNumber.trim(), customEmergencyNumber = customEmergency.trim()))
-            },
-            modifier = Modifier.fillMaxWidth().height(56.dp),
-            shape = RoundedCornerShape(18.dp),
-        ) { Text("Continuar") }
+        Text("Ya puedes empezar", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(
+            "Tu espacio está listo. Explora Ancla con libertad y quédate con lo que te ayude, un paso cada vez.",
+            style = MaterialTheme.typography.bodyLarge,
+            color = AnclaColors.MutedInk,
+            textAlign = TextAlign.Center,
+        )
+        InfoCard("Anclita te acompaña", "Puedes volver a tus herramientas cuando quieras. Aquí no hay prisa ni una forma correcta de avanzar.", AnclaColors.TealTint, "✦")
+    }
+}
+
+@Composable
+private fun OnboardingPageHeader(eyebrow: String, title: String, detail: String, tint: Color, symbol: String) {
+    Card(
+        modifier = Modifier.fillMaxWidth().animateContentSize(),
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(containerColor = tint),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(22.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(eyebrow.uppercase(), style = MaterialTheme.typography.labelMedium, color = AnclaColors.Teal, fontWeight = FontWeight.Bold)
+                Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = AnclaColors.Ink)
+                Text(detail, style = MaterialTheme.typography.bodyMedium, color = AnclaColors.MutedInk)
+            }
+            Text(symbol, color = AnclaColors.Teal, fontSize = 35.sp, fontWeight = FontWeight.Light)
+        }
+    }
+}
+
+@Composable
+private fun OnboardingFeatureCard(title: String, detail: String, color: Color, symbol: String) {
+    Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = color)) {
+        Row(
+            Modifier.fillMaxWidth().padding(20.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(42.dp).clip(CircleShape).background(AnclaColors.Surface.copy(alpha = 0.8f)), contentAlignment = Alignment.Center) {
+                Text(symbol, color = AnclaColors.Teal, fontSize = 22.sp)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = AnclaColors.Ink, fontWeight = FontWeight.Bold)
+                Text(detail, style = MaterialTheme.typography.bodyMedium, color = AnclaColors.MutedInk)
+            }
+        }
     }
 }
 
