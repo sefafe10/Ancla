@@ -22,7 +22,7 @@ Requisitos: Android SDK 36 y JDK 17.
 ./gradlew assembleDebug
 ```
 
-El APK de depuración es solo para pruebas internas y no debe distribuirse como lanzamiento. Revisa [la lista de publicación](docs/RELEASE_CHECKLIST.md).
+El APK de depuración es solo para pruebas internas. La versión de lanzamiento 0.2.0 se genera firmada y se distribuirá como asset de una GitHub Release; no se incluye el APK en el repositorio.
 
 ## Privacidad y límites
 
@@ -30,7 +30,7 @@ Lee [Privacidad y seguridad](docs/PRIVACY_AND_SECURITY.md), [estado de implement
 
 ## Sitio web
 
-El borrador está en `website/`. Se compila con Vite para Firebase Hosting y contiene un formulario preparado para Cloud Firestore y App Check que sigue desactivado. El proyecto `ancla-222e2` y Hosting están provisionados; la web y las reglas locales de Firestore no se han desplegado. No hay APK de release firmado. Consulta [distribución web](docs/WEB_DISTRIBUTION.md).
+La web está en `website/` y se compila con Vite para Firebase Hosting. El formulario de feedback continúa desactivado y el aviso de privacidad sigue marcado como borrador; no se deben presentar como definitivos ni activarse los envíos. Firebase Hosting usa el plan Spark y el APK se distribuye desde GitHub Releases, no desde Firebase. Consulta [distribución web](docs/WEB_DISTRIBUTION.md).
 
 ## Marca y licencia
 

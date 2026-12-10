@@ -1,10 +1,10 @@
 # Distribución web — estado local
 
-La web estática se desarrolla en `website/` y se compila con Vite a `website/dist/`. Firebase Hosting para `ancla-222e2` está aprovisionado, pero no se ha desplegado contenido. El proyecto sigue en Spark y sin cuenta de facturación. No iniciar una prueba de crédito ni cambiar a Blaze. La web y Firebase no se publicarán durante esta preparación.
+La web estática se desarrolla en `website/` y se compila con Vite a `website/dist/`. Firebase Hosting para `ancla-222e2` está aprovisionado, pero no se ha desplegado contenido y la sesión de Firebase CLI necesita reautenticación. El proyecto sigue en Spark y sin cuenta de facturación. No iniciar una prueba de crédito ni cambiar a Blaze. El feedback continúa desactivado y el aviso de privacidad completo sigue marcado como borrador.
 
 ## Descarga del APK sin facturación
 
-Firebase Hosting en Spark bloquea cargas de archivos `.apk` para proyectos creados desde septiembre de 2023; este proyecto es posterior a esa fecha. Mantener el sitio en Firebase Spark y servir el APK desde una GitHub Release. Los assets de Releases tienen límite individual de 2 GiB y no tienen límite de ancho de banda según GitHub; una Release también ofrece ZIP/TAR del código de la etiqueta. El repositorio Ancla es público y aún no tiene licencia, así que revisar ese snapshot público antes de crear cada Release. No usar Firebase Blaze para alojar el APK.
+Firebase Hosting en Spark bloquea cargas de archivos `.apk` para proyectos creados desde septiembre de 2023; este proyecto es posterior a esa fecha. Mantener el sitio en Firebase Spark y servir el APK desde una GitHub Release. La APK de lanzamiento 0.2.0 está firmada y verificada localmente; su asset debe llamarse `app-release.apk`. El enlace de la web usa la ruta estable de la última Release. Una Release también ofrece ZIP/TAR del código de la etiqueta. El repositorio Ancla es público y no tiene licencia definida; revisar ese snapshot público antes de crear cada Release. No usar Firebase Blaze para alojar el APK.
 
 ## Desarrollo y revisión local
 
@@ -15,7 +15,7 @@ Firebase Hosting en Spark bloquea cargas de archivos `.apk` para proyectos cread
 
 La web mantiene enlace para saltar al contenido, landmarks semánticos, labels asociados, textos alternativos, foco visible, diseño adaptable y movimiento reducido. Comprobar manualmente teclado, zoom, contraste y lector de pantalla en navegador real antes de publicar. `robots.txt` desautoriza indexación mientras el sitio sea un borrador.
 
-La web no debe enlazar el repositorio mientras Sergio no decida la licencia del código y la estrategia de GitHub. Esa decisión no determina los derechos sobre nombre, logotipo ni contenidos, que se tienen que definir por separado.
+La web enlaza directamente el asset de descarga, no el repositorio. La licencia del código y los derechos de uso del nombre, logotipo y contenidos siguen siendo decisiones separadas.
 
 ## Privacidad y feedback
 
@@ -48,9 +48,9 @@ La app no tiene cuentas ni backend de perfiles. Los datos personales de Ancla se
 2. Revisar textos, teléfonos/fuentes oficiales, privacidad de todos los proveedores y accesibilidad.
 3. Mantener el feedback desactivado hasta cumplir las condiciones anteriores.
 4. Ejecutar `npm run site:build` y revisar el sitio resultante en móvil, tablet y escritorio.
-5. Publicar solo después de autorización expresa; esta tarea no incluye despliegue.
-6. Confirmar HTTPS, cabeceras, enlaces y rollback tras una futura publicación autorizada.
+5. Publicar el sitio informativo solo tras autorización expresa; esta autorización ya se ha dado, pero la sesión CLI requiere reautenticación.
+6. Confirmar HTTPS, cabeceras, enlaces y despliegue antes de anunciar la URL.
 
-Si una futura versión ofrece descarga, el botón debe enlazar al asset APK firmado de la GitHub Release elegida, nunca a un APK debug ni a Firebase Hosting. Añadir también versión y SHA-256 para comprobar el archivo.
+El botón de descarga enlaza al asset APK firmado de la última GitHub Release, nunca a un APK debug ni a Firebase Hosting. La web muestra versión y SHA-256 para comprobar el archivo.
 
-No hay APK de release firmado/verificado; no enlazar APK de depuración. Las cuotas gratuitas pueden limitar o detener servicios al alcanzarse; no se cambia a un plan de pago como parte de esta preparación.
+No enlazar APK de depuración. Las cuotas gratuitas pueden limitar o detener servicios al alcanzarse; no se cambia a un plan de pago como parte de esta preparación.

@@ -100,6 +100,9 @@ a:focus-visible { outline: 3px solid #9a6b27; outline-offset: 4px; border-radius
 .btn.secondary:hover { background: var(--mint); }
 .availability { display: flex; align-items: center; gap: 9px; margin: 22px 0 0; color: var(--muted); font-size: .94rem; }
 .availability span { width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%; background: #d1a950; }
+.download-hash { margin: 8px 0 0; color: var(--muted); font-size: .78rem; }
+.download-hash code { overflow-wrap: anywhere; color: var(--ink); }
+.download-note { max-width: 610px; margin: 5px 0 0; color: var(--muted); font-size: .88rem; }
 
 .hero-visual {
   position: relative;
