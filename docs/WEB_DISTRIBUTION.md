@@ -25,8 +25,8 @@ No se ha enviado feedback de prueba ni se ha ejecutado ningún despliegue. El fe
 
 ## Firebase Hosting
 
-1. Proyecto seleccionado en `.firebaserc` como `ancla-222e2`. Se abrió el asistente de Firebase Hosting; el sitio se aprovisiona al desplegar y aún no hay contenido publicado ni una URL web activa.
-2. Revisar vigencia de cuotas y precios; este repositorio no selecciona proyecto ni activa facturación.
+1. Proyecto seleccionado en `.firebaserc` como `ancla-222e2`. El sitio de Hosting `ancla-222e2` ya está aprovisionado (`https://ancla-222e2.web.app`), pero todavía no tiene contenido publicado.
+2. El proyecto permanece en el plan Spark, sin facturación vinculada; comprobar cuotas y precios antes de activar servicios que puedan generar cargos.
 3. Completar la revisión de textos, privacidad, contacto técnico y estado de publicación.
 4. Ejecutar `npm run site:build` y probar la carpeta `website/dist/` antes de cualquier despliegue.
 5. Desplegar solo tras revisar el contenido y autorizar explícitamente la publicación.
