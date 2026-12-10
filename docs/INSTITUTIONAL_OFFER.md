@@ -1,30 +1,22 @@
-# Propuesta institucional ética — borrador
+# Exploración de una posible colaboración institucional — borrador
 
-**Solo para conversación y revisión. No constituye oferta, tarifa, contrato ni afirmación de eficacia.**
+**No es una oferta, propuesta comercial, tarifa, contrato, acuerdo ni afirmación de eficacia. No se ha contactado con clínicas u otras organizaciones.**
 
-## Propósito
+## Decisión actual
 
-Explorar un piloto de Ancla como herramienta gratuita y complementaria para facilitar acceso a recursos y apoyar rutinas personales. No sustituye evaluación, tratamiento, protocolos internos ni atención de emergencia.
+Ancla se plantea gratuita para las personas usuarias, sin anuncios, suscripciones ni pagos dentro de la app. Sergio no ha decidido el modelo comercial institucional ni la licencia del código. No se ha elegido licencia para el repositorio. La licencia del código y los derechos de uso del nombre, logotipo y contenidos son asuntos independientes.
 
-## Principios
+## Posibilidades aún sin definir
 
-- Sin publicidad, suscripción de consumo ni cobro por funciones esenciales.
-- No se recopilan datos de pacientes ni se ofrecen paneles individuales, monitorización o alertas.
-- No hay diagnóstico, puntuación de riesgo ni chatbot terapéutico.
-- La institución conserva sus protocolos y responsabilidad de atención; la aplicación no promete resultados clínicos.
-- Cualquier adaptación local debe mantener el acceso inmediato a emergencias, la privacidad y la transparencia.
+En el futuro podría explorarse por separado adaptación, mantenimiento, alojamiento, soporte o implantación para clínicas. No está decidido si se ofrecerá ninguno de esos servicios ni su alcance, proveedor, precio o condiciones.
 
-## Posibles líneas de colaboración para evaluar
+Antes de hablar de una colaboración concreta, Sergio tendría que decidir y documentar:
 
-1. Taller de descubrimiento y revisión de accesibilidad y lenguaje.
-2. Revisión profesional de contenidos y recursos territoriales.
-3. Piloto pequeño, voluntario y con protocolo humano acordado, sin telemetría de salud.
-4. Mantenimiento técnico y actualización de recursos, con alcance y coste definidos por separado.
+1. **Propósito:** qué necesidad abordaría y para quién; Ancla seguiría siendo apoyo personal/autocuidado, no diagnóstico, tratamiento ni servicio de emergencia salvo que se diseñe y evalúe algo distinto con las autorizaciones pertinentes.
+2. **Servicios:** alcance de adaptación, mantenimiento, alojamiento, soporte o implantación, niveles de servicio, costes y responsabilidades.
+3. **Datos:** si existe cualquier tratamiento o intercambio de datos, qué datos, finalidad, ubicación, conservación, controles y proveedores; la app actual no ofrece paneles de pacientes ni monitorización.
+4. **Responsabilidades:** roles del titular, clínica y proveedores, soporte, incidentes, seguridad, actualización de recursos y límites de atención.
+5. **Afirmaciones:** textos y usos permitidos; no afirmar aprobación, certificación, validación clínica o eficacia sin evidencia y autorización.
+6. **Derechos y propiedad:** resolver por separado licencia del código y permisos sobre marca, logotipo y contenidos.
 
-## Hipótesis económicas indicadas en el prompt
-
-Como punto de partida para que Sergio lo valore —no como tarifa recomendada ni estimación de mercado— el prompt propone explorar 300–900 € por personalización inicial y 30–100 €/mes por soporte/actualizaciones, ajustados al esfuerzo, obligaciones fiscales, validación y contratos. No se muestran en la app, no constituyen una oferta y no se ha investigado su viabilidad comercial.
-
-## No incluido ni autorizado
-
-Marca blanca, cesión de datos, cuentas institucionales, integración con historias clínicas, seguimiento, exclusividad, afirmaciones de eficacia, precios, acuerdos o uso de logotipos requieren diseño, revisión y autorización independientes. No se ha contactado con organizaciones.
+No fijar precios, prometer personalización ni contactar organizaciones hasta que estas decisiones estén completas y Sergio lo autorice.

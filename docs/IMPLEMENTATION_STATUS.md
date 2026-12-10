@@ -1,63 +1,53 @@
 # Estado de implementación de Ancla
 
-Revisión de trabajo: 10 de diciembre de 2026. Este documento describe el repositorio local; no es una declaración de preparación para producción.
+Revisión local: 10 de diciembre de 2026. Describe el repositorio de trabajo; no certifica que esté listo para producción.
 
-## Resultado de auditoría
+## Funciones y datos observados
 
-- Android nativo: Kotlin, Jetpack Compose, un módulo `app`, Android SDK 36 y JDK 17.
-- Almacenamiento local: un bloque JSON cifrado con AES-GCM; clave en Android Keystore. No hay cuentas ni backend de Ancla.
-- Permisos observados: Internet y ubicación aproximada. No se declaran llamada directa, SMS, libreta de contactos ni ubicación en segundo plano.
-- Ayuda: acceso persistente a «Ayuda ahora», `ACTION_DIAL`, recursos disponibles antes de completar el onboarding y opción para omitirlo.
-- Datos: los errores al descifrar bloquean el guardado para proteger el bloque anterior; hay acción explícita para borrar datos locales.
-- Actividades existentes: plan personal, registro del ánimo, evolución, diario, contactos, respiración, grounding, relajación, atención plena, pequeños pasos y recursos.
-- Directorio: búsqueda manual a Photon con radio aplicado en la consulta geográfica, caché temporal en memoria y fichas que se pueden abrir en Google Maps. Los datos pueden estar incompletos o desactualizados y Ancla no los verifica.
-- Se incorporaron pruebas unitarias de recursos territoriales y composición de la consulta Photon, incluyendo radio, coordenadas y categorías.
-- No se encontró licencia ni contacto de soporte público. Sergio proporcionó los logotipos oficiales el 10/12/2026; se usan como PNG transparentes en la app y la web.
+- Android nativo en Kotlin/Jetpack Compose; un módulo `app`, SDK 36 y JDK 17.
+- Ayuda: «Ayuda ahora» accesible antes de ejercicios; abre `ACTION_DIAL`, no llama directamente. Sin país/número configurado no inventa teléfonos. El flujo informa que no monitoriza ni avisa a otras personas.
+- Autocuidado: plan personal, ánimo, evolución, diario, contactos, respiración, grounding, relajación, atención plena, pequeños pasos, notas/refugio y recursos educativos. Los ejercicios son opcionales; no cuentan con revisión clínica formal para esta versión. No presentar comentarios de uso como validación clínica.
+- Almacenamiento: datos locales en un bloque AES-GCM con clave de Android Keystore. `allowBackup=false`; el borrado local elimina ese bloque y la clave de la app, pero no promete borrado forense de copias del sistema/usuario.
+- No se requieren cuentas; no hay backend de perfiles. No se declaran permisos directos de llamadas, SMS, libreta de contactos ni ubicación en segundo plano.
+- Directorio: búsqueda manual a Photon/Komoot con OpenStreetMap; transmite localidad o ubicación aproximada, radio, categorías e IP. Caché temporal en memoria. Fichas abiertas por acción del usuario en Google Maps; los datos pueden estar incompletos o desactualizados.
+- Ayuda se apoya en líneas de España, México y Colombia; alcance y vigencia deben revisarse por territorio antes de publicar.
 
-## Prioridades
+## Web y servicios conectados
 
-| Área | Estado | Pendiente / condición |
+- `website/` es una web estática con inicio, aviso de privacidad en borrador y formulario de comentarios.
+- Firebase project `ancla-222e2` y Hosting están provisionados; el contenido web no está desplegado. Plan Spark, sin facturación.
+- Firebase Web App está registrada; Firestore `(default)` en `europe-southwest1` (Madrid). Reglas remotas actuales en producción deniegan el acceso cliente.
+- `firestore.rules` local permitiría crear comentarios públicos limitados si se despliega; niega lectura/actualización/borrado. No se desplegó. App Check web está registrado con reCAPTCHA Enterprise/Fraud Defense; enforcement de Firestore no está activo y no hay métricas.
+- Feedback sigue desactivado (`VITE_FEEDBACK_ENABLED=false`, local). No se enviaron comentarios de prueba. Retención, proceso de borrado y responsable de recepción siguen sin definirse.
+- `.env.local` contiene solo configuración local y está ignorado por Git. No incluirlo en commits, logs ni capturas.
+- El sitio no enlaza el repositorio. GitHub confirmó en consulta de solo lectura el 10/12/2026 que `sefafe10/Ancla` es público y su raíz no contiene archivo de licencia. No se modificó GitHub. La licencia del código y la estrategia de acceso siguen sin decidir; derechos de marca/contenidos son independientes.
+- Riesgo del repositorio: cualquiera puede consultar y clonar el código publicado, pero no hay una licencia que conceda permisos de reutilización. No se encontró un `local.properties`, `.env.local`, almacén de claves o carpeta `build/` versionada; esta comprobación no sustituye un escaneo histórico de secretos.
+- No se ha creado ni usado clave de release. No hay APK de producción firmado/verificado; el APK debug es solo para prueba local.
+
+## Comprobaciones locales de esta revisión
+
+- `./gradlew.bat testDebugUnitTest lintDebug assembleDebug`: terminó con `BUILD SUCCESSFUL` el 10/12/2026. Los resultados JUnit existentes contienen 5 pruebas, 0 fallos y 0 errores. Lint completó.
+- `npm run site:build`: `vite build` correcto el 10/12/2026; generó inicio y borrador de privacidad en `website/dist/` (artefacto ignorado localmente).
+- Comprobación estática de enlaces de sección en `website/index.html`: todos apuntan a IDs existentes. Búsqueda de enlaces al repositorio/código fuente en `website/`: no quedan enlaces públicos.
+- Revisión manual de los textos/código de ayuda, formulario, App Check, reglas locales, almacenamiento/manifiesto, enlaces del repositorio y navegación/accesibilidad CSS.
+- No se ejecutó emulador ni Android real durante esta auditoría. Verificaciones previas en emuladores están en el historial del proyecto, pero no sustituyen pruebas actuales en teléfono, TalkBack ni las pruebas humanas.
+- Sin despliegue, publicación, llamada, envío de feedback, cambio de claves, firma release ni cambio de facturación.
+
+## Pendientes priorizados
+
+| Prioridad | Área | Pendiente y quién puede resolverlo |
 |---|---|---|
-| P0 ayuda urgente y onboarding | Implementado parcialmente | Verificar enlaces y recursos con profesionales y en territorios objetivo; pruebas con dispositivos reales |
-| P0 privacidad local | AES-GCM y Keystore existentes; borrado explícito añadido | Revisión independiente de seguridad y pruebas de migración/recuperación |
-| P0 directorio | Búsqueda directa a Photon para uso moderado y manual | Supervisar disponibilidad y volumen; migrar a servicio propio/proveedor con capacidad adecuada al crecer |
-| P0 accesibilidad | Controles semánticos Compose y etiquetas visibles existentes | Auditoría completa TalkBack, tamaño de texto, contraste y navegación por teclado pendiente |
-| P0 compilación | `assembleDebug` realizado | Reproducir en instalación limpia y completar matriz de aceptación |
-| P0 pruebas | Comandos documentados en `docs/RELEASE_CHECKLIST.md` | Las pruebas de emulador/dispositivo real deben completarse antes de distribución |
-| P0 web | Sitio estático y configuración Firebase preparados | Dominio, titularidad, textos legales y publicación no configurados |
-| P1 crisis | Pantalla dedicada «Necesito ayuda ahora» con llamadas manuales, contactos, plan, refugio y ejercicios opcionales | Widget/accesos rápidos y pruebas amplias de accesibilidad pendientes |
-| P1 refugio | Notas propias de texto, editar y borrar; límite 20, guardadas en el bloque cifrado | Fotos/audio pospuestos hasta implementar importación cifrada sin cachés/metadata; no se graba audio |
-| P1 voz | Interfaz visual completa sigue disponible | Voz pospuesta porque no se ha verificado un TTS local y sin red en los dispositivos objetivo |
-| P1 contenido | Fuentes enlazadas y carácter educativo indicado | Revisión por psicología/psiquiatría y usuarios con experiencia vivida pendiente |
-| P2 institucional | Propuesta ética en documento | Sin marca blanca activa, acuerdos, ventas ni acceso a datos |
-| P3 expansión | Pospuesta | Depende de validación, necesidades y recursos verificados |
+| P0 | Privacidad web | Sergio proporciona responsable y canales reales; con asesoría se completan finalidades/base aplicable, derechos, conservación, proceso de borrado, proveedores y fecha. No publicar los marcadores actuales. |
+| P0 | GitHub/licencia | Sergio decide licencia del código y estrategia de visibilidad/acceso; resolver aparte los derechos de nombre, logotipo y contenidos. No cambiar la configuración remota sin autorización. |
+| P0 | Ayuda urgente | Comprobar teléfonos, cobertura, horarios y enlaces oficiales vigentes en cada territorio justo antes de distribución. Colombia 106/123 requiere especial atención a cobertura territorial. |
+| P0 | Android/accesibilidad | Probar en dispositivos reales: TalkBack, tamaño grande, navegación, modo avión, sin telefonía, instalación limpia, actualización conservando datos ficticios, recuperación y borrado. |
+| P0 | Web/accesibilidad | Verificar manualmente teclado, lector de pantalla, zoom, contraste, móvil/tablet/escritorio y enlaces con navegador/dispositivo real. |
+| P0 | Legal/propósito | Revisión legal/regulatoria y definición de público/territorios. No declarar diagnóstico, tratamiento, prevención, aprobación ni eficacia. |
+| P1 | Publicar web | Completar privacidad, decidir contacto/dominio y publicación, aprobar revisión visual; despliegue separado y todavía no autorizado. |
+| P1 | Feedback | Sergio decide si quiere recepción pública; definir responsable y retención; desplegar y probar reglas de Firestore, activar/revisar App Check y valorar el riesgo de texto libre; mantener apagado mientras tanto. |
+| P1 | App descargable | Sergio decide canal; crear/custodiar clave de release fuera del repo; generar y verificar build, firma, hash, instalación/actualización y enlace. Nada de esto se ha hecho. |
+| P2 | Clínicas | Definir propósito, servicios, datos, responsabilidades, afirmaciones, modelo comercial y derechos antes de cualquier oferta o contacto. |
 
-## Verificación ejecutada para esta entrega
+## Límites
 
-- `./gradlew.bat testDebugUnitTest lintDebug assembleDebug`: correcto con Gradle Wrapper 8.14.8.
-- Tests: 3 correctos; validan configuración, fuentes y el estado de país no configurado.
-- Lint: correcto; quedan avisos de dependencias/API por revisar, no errores.
-- Emulador Android API 36: instalación y apertura correctas; onboarding limpio, selector de país y «Ayuda ahora» antes de configuración comprobados; al elegir España se ven 024 y 112.
-- Emulador API 36: pantalla urgente dedicada y país sin configurar comprobados; al seleccionar España aparecen el marcador 112, la línea 024, alcance/fecha y enlaces oficiales. Se abrió el marcador con `ACTION_DIAL` y el número 112; no se inició ninguna llamada.
-- Refugio: guardar una nota ficticia y recuperar su contenido tras cerrar y volver a abrir el proceso; no se probó importación de medios porque no está implementada.
-- Logcat revisado tras la prueba; no se observó `FATAL EXCEPTION` de la app.
-- No se hicieron pruebas de lectores de pantalla, accesibilidad completa, funcionamiento de llamadas reales ni establecimiento de Google Maps.
-- APK debug de verificación: `app/build/outputs/apk/debug/app-debug.apk` (artefacto local ignorado por Git; no distribuir).
-- En el cambio del 10/12/2026 se recuperó ADB con un AVD API 35. Se instaló la app, se comprobó el menú flotante y el logo PNG sobre fondo cálido; se abrió Google Maps con el centro y radio en el texto. La búsqueda en directorio y las fichas se comprobarán antes de cerrar esta revisión.
-
-## Decisiones de seguridad
-
-1. No mostrar un número por defecto para un país desconocido; la ayuda abre configuración y permite elegir/omitir.
-2. No hacer llamadas desde la app: el marcador se abre para que la persona decida.
-3. Las búsquedas de directorio solo se envían tras acción explícita. Photon recibe el texto de localidad o ubicación aproximada, radio y categorías, además de la IP de red. No enviar el plan ni otros datos personales de Ancla.
-4. No publicar, firmar APK de release ni habilitar costes de Firebase.
-5. Se usan los logotipos PNG transparentes proporcionados por Sergio y adaptados para el fondo cálido de la app.
-
-## Bloqueos externos
-
-- Validación clínica y territorial con profesionales y personas usuarias.
-- Revisión jurídica de privacidad, regulación sanitaria, menores, textos y responsabilidad.
-- Revisión de seguridad independiente, pruebas reales de dispositivo y prueba de actualización.
-- APK release con firma de producción custodiada por Sergio; no se ha creado ni usado esa clave.
-- Identidad del proyecto Firebase, dominio, contacto de soporte y publicación autorizada.
-- Revisar vigencia de fuentes, condiciones de servicios y requisitos de Android antes de distribución.
+Ancla es una app gratuita de apoyo personal/autocuidado. No monitoriza ni solicita ayuda por la persona; no sustituye profesionales o emergencias. Los contenidos no están validados clínicamente. No se ofrecen anuncios, suscripciones ni pagos dentro de la app. Las opiniones de usuario son feedback de experiencia, no validación clínica.

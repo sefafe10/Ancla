@@ -32,7 +32,7 @@
       <div class="hero-copy">
         <span class="pill">Un respiro a la vez</span>
         <h1 id="hero-title">Un lugar donde encontrar tu siguiente paso.</h1>
-        <p class="hero-lead">Ancla es una app de autocuidado emocional. Te permite preparar un plan personal, registrar cómo te sientes, hacer pausas guiadas y encontrar recursos de apoyo cercanos.</p>
+        <p class="hero-lead">Ancla es una app gratuita de apoyo personal y autocuidado. Te permite preparar un plan personal, registrar cómo te sientes, hacer pausas guiadas y encontrar recursos de apoyo cercanos, sin anuncios ni pagos dentro de la app.</p>
         <div class="hero-actions">
           <a class="btn" href="#herramientas">Conocer las herramientas</a>
           <a class="btn secondary" href="#ayuda">Ayuda urgente</a>
@@ -56,7 +56,7 @@
         <div class="section-heading">
           <span class="eyebrow">A tu manera</span>
           <h2 id="tools-title">Herramientas para momentos distintos</h2>
-          <p class="lead">Puedes usar una sola herramienta o volver a la que te resulte útil. No hay rachas ni puntuaciones que cumplir.</p>
+          <p class="lead">Puedes usar una sola herramienta o volver a la que te resulte útil. No hay rachas ni puntuaciones que cumplir. Los ejercicios son opciones de autocuidado y no cuentan con una revisión clínica formal para esta versión.</p>
         </div>
         <div class="tool-grid">
           <article class="card">
@@ -103,21 +103,21 @@
 
         <div class="urgent-note">
           <span class="urgent-mark" aria-hidden="true">!</span>
-          <p><strong>Ante un peligro inmediato, contacta con el servicio de emergencias de tu zona.</strong> En Ancla, tocar un número abre el marcador para que tú decidas si iniciar la llamada.</p>
+          <p><strong>Ante un peligro inmediato, contacta con el servicio de emergencias de tu zona.</strong> En Ancla, tocar un número abre el marcador para que tú decidas si iniciar la llamada. No hace falta completar un ejercicio para pedir ayuda; Ancla no monitoriza ni puede avisar o pedir ayuda por ti.</p>
         </div>
 
         <div class="helplines">
           <article class="helpline-card">
             <h3>España</h3>
             <div class="line-kind"><span>Línea de apoyo</span><a href="tel:024">024</a></div>
-            <a class="source-link" href="https://www.sanidad.gob.es/linea024/">Ministerio de Sanidad ↗</a>
+            <a class="source-link" href="https://www.sanidad.gob.es/linea024/home.htm">Ministerio de Sanidad ↗</a>
             <div class="line-kind emergency-line"><span>Emergencias</span><a href="tel:112">112</a></div>
           </article>
 
           <article class="helpline-card">
             <h3>México</h3>
             <div class="line-kind"><span>Línea de la Vida</span><a href="tel:8009112000">800 911 2000</a></div>
-            <a class="source-link" href="https://www.gob.mx/conasama/articulos/linea-de-la-vida-800-911-2000">Fuente oficial ↗</a>
+            <a class="source-link" href="https://www.gob.mx/conasama/es/articulos/linea-de-la-vida-800-911-2000?idiom=es">CONASAMA, fuente oficial ↗</a>
             <div class="line-kind emergency-line"><span>Emergencias</span><a href="tel:911">911</a></div>
             <a class="source-link" href="https://www.gob.mx/911/articulos/servicio-de-atencion-de-llamadas-de-emergencias-9-1-1?idiom=es">Servicio 911 ↗</a>
           </article>
@@ -141,7 +141,7 @@
         <div class="section-heading">
           <span class="eyebrow">Datos personales</span>
           <h2 id="privacy-title">Tu información, en contexto</h2>
-          <p class="lead">Este resumen describe el comportamiento observado en la versión revisada de la app. El aviso completo sigue siendo un borrador, pendiente de revisión jurídica y de datos de contacto del responsable.</p>
+          <p class="lead">Este resumen describe el comportamiento observado en la versión revisada de la app. El aviso completo sigue siendo un borrador: faltan los datos del responsable y la revisión jurídica.</p>
           <a class="text-link" href="privacy.html">Leer el borrador del aviso de privacidad <span aria-hidden="true">→</span></a>
         </div>
         <div class="privacy-points">
@@ -166,10 +166,10 @@
         <div class="section-heading">
           <span class="eyebrow">Tu opinión cuenta</span>
           <h2 id="feedback-title">¿Qué mejorarías de Ancla?</h2>
-          <p class="lead">Puedes dejar una idea, señalar algo que no funciona o proponer un cambio. El formulario no es un canal de ayuda urgente.</p>
+          <p class="lead">El formulario está desactivado y no recibe comentarios. Cuando se habilite tras completar las decisiones de privacidad y seguridad, permitirá compartir una idea o señalar un problema de uso; las opiniones no representan una validación clínica. No es un canal de ayuda urgente.</p>
         </div>
         <div class="feedback-panel">
-          <p class="feedback-privacy"><strong>Cuida tu privacidad:</strong> no incluyas nombres, teléfonos, correos ni detalles personales o de salud. Cuando el envío se active, se guardarán únicamente la categoría y el comentario en Cloud Firestore. Firebase y reCAPTCHA Enterprise reciben también la IP y datos técnicos de la conexión.</p>
+          <p class="feedback-privacy"><strong>Cuida tu privacidad:</strong> no incluyas nombres, teléfonos, correos ni detalles personales o de salud. Si en el futuro se habilita el envío, Cloud Firestore recibiría la categoría y el comentario; Firebase y reCAPTCHA Enterprise recibirían también la IP y datos técnicos de la conexión. La conservación aún no está definida.</p>
           <form id="feedback-form" novalidate>
             <label for="feedback-category">Tipo de comentario</label>
             <select id="feedback-category" name="category" required>
@@ -182,7 +182,7 @@
             <textarea id="feedback-message" name="message" rows="5" minlength="10" maxlength="1200" required placeholder="Cuéntanos qué cambiarías, sin añadir datos que te identifiquen."></textarea>
             <div class="feedback-meta"><span>Entre 10 y 1.200 caracteres.</span><span id="feedback-counter">0 / 1200</span></div>
 
-            <p id="feedback-status" class="feedback-status" role="status" aria-live="polite">El envío está desactivado hasta completar la configuración y revisión de seguridad de Firebase.</p>
+            <p id="feedback-status" class="feedback-status" role="status" aria-live="polite">El formulario no acepta comentarios. Faltan decisiones de privacidad y conservación, despliegue y comprobación de reglas, y verificación de App Check.</p>
             <button class="btn feedback-submit" id="feedback-submit" type="submit" disabled>Enviar comentario</button>
           </form>
         </div>
@@ -198,11 +198,11 @@
         <div class="faq-grid">
           <article class="card">
             <h3>¿Ancla es terapia o atención sanitaria?</h3>
-            <p>No. Es una app de apoyo personal y autocuidado; no diagnostica ni ofrece atención clínica.</p>
+            <p>No. Es una app de apoyo personal y autocuidado. No diagnostica, trata ni sustituye atención profesional o emergencias. Los ejercicios no han recibido revisión clínica formal en esta versión.</p>
           </article>
           <article class="card">
             <h3>¿Ancla avisa a mis contactos?</h3>
-            <p>No envía mensajes ni alertas automáticamente. Tú eliges si llamar o compartir contenido desde el dispositivo.</p>
+            <p>No monitoriza a quien la usa ni envía alertas o mensajes automáticamente. Tú eliges si llamar o compartir contenido desde el dispositivo.</p>
           </article>
           <article class="card">
             <h3>¿Puedo descargarla ya?</h3>
@@ -221,7 +221,6 @@
         <a href="privacy.html">Aviso de privacidad</a>
         <a href="#ayuda">Ayuda urgente</a>
         <a href="#feedback">Feedback</a>
-        <a href="https://github.com/sefafe10/Ancla">Código fuente</a>
       </div>
     </div>
   </footer>

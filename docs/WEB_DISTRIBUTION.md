@@ -1,37 +1,50 @@
-# Distribución web — preparación local
+# Distribución web — estado local
 
-La web estática se desarrolla en `website/` y se compila con Vite a `website/dist/`, la carpeta que Firebase Hosting publicaría. La página no está desplegada. `firebase.json` apunta a Hosting y a las reglas locales de Firestore. El proyecto Firebase seleccionado es `ancla-222e2`; sus valores públicos de cliente se guardan en `.env.local`, que está excluido de Git.
+La web estática se desarrolla en `website/` y se compila con Vite a `website/dist/`. Firebase Hosting para `ancla-222e2` está aprovisionado, pero no se ha desplegado contenido. El proyecto sigue en Spark y sin cuenta de facturación. No iniciar una prueba de crédito ni cambiar a Blaze. La web y Firebase no se publicarán durante esta preparación.
 
-## Desarrollo y comprobación
+## Desarrollo y revisión local
 
 - `npm ci`: instala las dependencias fijadas en `package-lock.json`.
-- `npm run site:dev`: sirve la web en local.
-- `npm run site:build`: compila las páginas de inicio y privacidad a `website/dist/`.
+- `npm run site:dev`: sirve el sitio localmente.
+- `npm run site:build`: compila inicio y privacidad a `website/dist/`.
 - `npm run site:preview`: previsualiza la compilación.
 
-Revisa `index.html` y `privacy.html` en escritorio, tablet y móvil. Comprueba navegación por teclado, estados de foco, ampliación de texto, movimiento reducido, enlaces y avisos del formulario. `robots.txt` se copia a la compilación y desautoriza indexación mientras el sitio sea un borrador.
+La web mantiene enlace para saltar al contenido, landmarks semánticos, labels asociados, textos alternativos, foco visible, diseño adaptable y movimiento reducido. Comprobar manualmente teclado, zoom, contraste y lector de pantalla en navegador real antes de publicar. `robots.txt` desautoriza indexación mientras el sitio sea un borrador.
 
-## Feedback y Firebase
+La web no debe enlazar el repositorio mientras Sergio no decida la licencia del código y la estrategia de GitHub. Esa decisión no determina los derechos sobre nombre, logotipo ni contenidos, que se tienen que definir por separado.
 
-El formulario no envía nada mientras `VITE_FEEDBACK_ENABLED` no sea `true`; el flag sigue desactivado. No lo actives hasta completar todas las condiciones siguientes:
+## Privacidad y feedback
 
-1. La app web «Ancla web» ya está registrada en Firebase. Sus valores públicos (API key web, project ID y app ID) están en `.env.local`; no añadir credenciales de servidor ni claves privadas al repositorio.
-2. Cloud Firestore ya está creado en la región `europe-southwest1` (Madrid), en modo de producción. Las reglas iniciales deniegan todo acceso de clientes. Aún hay que desplegar `firestore.rules`, que solo aceptará la categoría, el texto limitado y una marca de tiempo del servidor, y bloqueará lectura, actualización y borrado desde el sitio.
-3. reCAPTCHA Enterprise está configurado con una clave de sitio para `ancla-222e2.web.app` y `ancla-222e2.firebaseapp.com`; «Ancla web» está registrada en App Check con Fraud Defense (umbral medio, 0,5; TTL de una hora). La clave se guarda solo en `.env.local`. Firestore sigue en «No se aplica» (sin enforcement), porque no hay feedback activo ni tráfico que validar. Si se habilita más adelante, comprobar las métricas antes de exigir App Check.
-4. Decidir y publicar la conservación de comentarios, completar los datos del responsable y revisar el aviso de privacidad antes de permitir envíos.
-5. No pedir nombre, correo ni teléfono en el formulario. Mantener el aviso que prohíbe compartir datos personales o de salud; este canal no es para emergencias.
+El formulario permanece desactivado por `VITE_FEEDBACK_ENABLED=false`; no habilitarlo en esta preparación. La compilación no debe pasar a activo solo porque existan credenciales Firebase. La app web «Ancla web» está registrada. Los valores cliente se guardan en `.env.local` ignorado por Git; no se añaden secretos de servidor ni claves privadas al repositorio.
 
-No se ha enviado feedback de prueba ni se ha ejecutado ningún despliegue. El feedback seguirá deshabilitado hasta que se desplieguen las reglas, se complete la revisión de privacidad y conservación y se decida expresamente abrir la recepción de comentarios.
+Si en el futuro se habilita el envío, el código remite categoría, texto libre y marca temporal de servidor a Cloud Firestore. Aunque no hay campos identificativos, el texto libre puede contener datos personales o de salud. La página desaconseja introducirlos, pero no los detecta ni los filtra. Firebase/Google y reCAPTCHA Enterprise pueden procesar IP y datos técnicos. La política de conservación no se ha decidido.
 
-## Firebase Hosting
+Estado de seguridad comprobado:
 
-1. Proyecto seleccionado en `.firebaserc` como `ancla-222e2`. El sitio de Hosting `ancla-222e2` ya está aprovisionado (`https://ancla-222e2.web.app`), pero todavía no tiene contenido publicado.
-2. El proyecto permanece en el plan Spark, sin facturación vinculada. No se inició la prueba de crédito de Google Cloud ni se vinculó una cuenta de facturación. App Check usa reCAPTCHA Enterprise Essentials; sin facturación no se puede generar un cargo, aunque al alcanzar límites de cuota las solicitudes pueden fallar o dejar de estar disponibles.
-3. Completar la revisión de textos, privacidad, contacto técnico y estado de publicación.
-4. Ejecutar `npm run site:build` y probar la carpeta `website/dist/` antes de cualquier despliegue.
-5. Desplegar solo tras revisar el contenido y autorizar explícitamente la publicación.
-6. Verificar HTTPS, cabeceras, disponibilidad, uso de Firestore y proceso de rollback.
+- Firestore `(default)` existe en `europe-southwest1` (Madrid). En consola, la app está en producción. Las reglas remotas actuales deniegan el acceso de clientes.
+- El archivo local `firestore.rules` **no** es deny-all para siempre: si se despliega, permite crear documentos de feedback con categoría/texto/fecha de servidor dentro de los límites definidos y deniega lectura, actualización y borrado. Por tanto, su despliegue abre escrituras públicas limitadas y debe ser una decisión explícita, después de resolver privacidad y retención.
+- reCAPTCHA Enterprise Essentials tiene clave web registrada en App Check para `ancla-222e2.web.app` y `ancla-222e2.firebaseapp.com`; la app web figura registrada con Fraud Defense. Firestore muestra «No se aplica»: enforcement no activo. No hay métricas de solicitudes.
+- No se han desplegado reglas, activado feedback ni enviado comentarios. La clave de sitio está únicamente en `.env.local` y no se imprime en documentación.
 
-Firebase Hosting permanece sin despliegue. La descarga aparece como «todavía no disponible» porque no existe un APK release firmado/verificado; no enlazar APK de depuración.
+Condiciones previas para valorar activar feedback, que requieren decisión de Sergio:
 
-Las cuotas gratuitas tienen límites y la disponibilidad puede detenerse al alcanzarlos. No cambiar a Blaze ni vincular facturación sin una decisión expresa del propietario.
+1. Proporcionar y aprobar responsable y canal de privacidad/soporte; asesoría confirma información legal aplicable.
+2. Elegir y comunicar plazo de retención y proceso de borrado; determinar quién revisa y borra entradas.
+3. Decidir aceptar comentarios públicos y entender que el campo libre puede contener información sensible a pesar de las advertencias.
+4. Confirmar reglas y proyecto; desplegar las reglas limitadas, probar create permitido y lectura/edición/borrado denegados, y habilitar enforcement de App Check tras revisar sus métricas.
+5. Hacer revisión de privacidad y comprobar consumo y cuotas del plan Spark antes de activar envíos.
+
+## Privacidad de la app Android
+
+La app no tiene cuentas ni backend de perfiles. Los datos personales de Ancla se almacenan cifrados localmente. El directorio se consulta a Photon/OpenStreetMap solo tras acción explícita; se comparte la localidad o ubicación aproximada, radio, categorías e IP. Al abrir una ficha Google Maps recibe el nombre/dirección seleccionados. Ver [privacidad y seguridad](PRIVACY_AND_SECURITY.md) y el aviso web en borrador.
+
+## Checklist de publicación web
+
+1. Completar los campos `[PENDIENTE: ...]` de `website/privacy.html` con información aportada por Sergio, sin publicar marcadores.
+2. Revisar textos, teléfonos/fuentes oficiales, privacidad de todos los proveedores y accesibilidad.
+3. Mantener el feedback desactivado hasta cumplir las condiciones anteriores.
+4. Ejecutar `npm run site:build` y revisar el sitio resultante en móvil, tablet y escritorio.
+5. Publicar solo después de autorización expresa; esta tarea no incluye despliegue.
+6. Confirmar HTTPS, cabeceras, enlaces y rollback tras una futura publicación autorizada.
+
+No hay APK de release firmado/verificado; no enlazar APK de depuración. Las cuotas gratuitas pueden limitar o detener servicios al alcanzarse; no se cambia a un plan de pago como parte de esta preparación.

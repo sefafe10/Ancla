@@ -1,6 +1,6 @@
 # Ancla
 
-Aplicación Android nativa de apoyo emocional, offline-first y sin analítica conductual. Ancla no es terapia, diagnóstico, línea de emergencia ni servicio de vigilancia.
+Aplicación Android nativa gratuita de apoyo personal y autocuidado, offline-first y sin analítica conductual. Ancla no diagnostica, trata ni previene suicidios; no es una línea de emergencia ni un servicio de vigilancia y no sustituye profesionales o emergencias. Los ejercicios de autocuidado no han tenido revisión clínica formal en esta versión.
 
 ## Funciones actuales
 
@@ -26,12 +26,12 @@ El APK de depuración es solo para pruebas internas y no debe distribuirse como 
 
 ## Privacidad y límites
 
-Lee [Privacidad y seguridad](docs/PRIVACY_AND_SECURITY.md), [estado de implementación](docs/IMPLEMENTATION_STATUS.md) y [revisión clínica pendiente](docs/CLINICAL_REVIEW_CHECKLIST.md). Requiere revisión profesional, jurídica y de seguridad antes de presentarse como lista para distribución.
+Lee [Privacidad y seguridad](docs/PRIVACY_AND_SECURITY.md), [estado de implementación](docs/IMPLEMENTATION_STATUS.md) y [revisión clínica y de experiencia](docs/CLINICAL_REVIEW_CHECKLIST.md). Las funciones no están clínicamente validadas; la preparación pública y los aspectos legales, de privacidad, seguridad y accesibilidad siguen pendientes.
 
 ## Sitio web
 
-El borrador está en `website/`. Se compila con Vite para Firebase Hosting y contiene un formulario de feedback preparado para Cloud Firestore y App Check, pero desactivado hasta completar la configuración, seguridad y revisión de privacidad. No está publicado, no se ha seleccionado proyecto ni desplegado. No hay APK de release firmado. Consulta [distribución web](docs/WEB_DISTRIBUTION.md).
+El borrador está en `website/`. Se compila con Vite para Firebase Hosting y contiene un formulario preparado para Cloud Firestore y App Check que sigue desactivado. El proyecto `ancla-222e2` y Hosting están provisionados; la web y las reglas locales de Firestore no se han desplegado. No hay APK de release firmado. Consulta [distribución web](docs/WEB_DISTRIBUTION.md).
 
 ## Marca y licencia
 
-La app y la web usan los logotipos originales proporcionados por Sergio en `app/src/main/res/drawable-nodpi/` y `website/assets/`. No se añade ni modifica una licencia; debe definirse antes de distribución.
+La app y la web usan los logotipos proporcionados por Sergio en `app/src/main/res/drawable-nodpi/` y `website/assets/`. El repositorio no tiene licencia definida. Sergio debe decidir por separado la licencia del código, la estrategia de visibilidad/acceso de GitHub y los derechos de uso del nombre, logotipo y contenidos antes de distribuir.
