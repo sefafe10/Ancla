@@ -5,7 +5,7 @@ const siteRoot = resolve(process.cwd(), "website");
 
 export default defineConfig({
   root: siteRoot,
-  envDir: process.cwd(),
+  envDir: siteRoot,
   base: "/",
   build: {
     outDir: resolve(siteRoot, "dist"),
