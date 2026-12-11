@@ -19,24 +19,23 @@ La web enlaza directamente el asset de descarga, no el repositorio. La licencia 
 
 ## Privacidad y feedback
 
-El formulario permanece desactivado por `VITE_FEEDBACK_ENABLED=false`; no habilitarlo en esta preparación. La compilación no debe pasar a activo solo porque existan credenciales Firebase. La app web «Ancla web» está registrada. Los valores cliente se guardan en `.env.local` ignorado por Git; no se añaden secretos de servidor ni claves privadas al repositorio.
+El formulario permanece desactivado por `VITE_FEEDBACK_ENABLED=false`; la compilación no debe pasar a activo solo porque existan credenciales Firebase. La app web «Ancla web» está registrada. Los valores cliente se guardan en `.env.local` ignorado por Git; no se añaden secretos de servidor ni claves privadas al repositorio.
 
-Si en el futuro se habilita el envío, el código remite categoría, texto libre y marca temporal de servidor a Cloud Firestore. Aunque no hay campos identificativos, el texto libre puede contener datos personales o de salud. La página desaconseja introducirlos, pero no los detecta ni los filtra. Firebase/Google y reCAPTCHA Enterprise pueden procesar IP y datos técnicos. La política de conservación no se ha decidido.
+La propuesta de feedback remite categoría, texto libre, consentimiento afirmativo, versión del aviso y marcas de servidor a Cloud Firestore. Muestra un ID de documento como referencia después del envío para atender solicitudes. Aunque no hay campos identificativos, el texto libre puede contener datos personales o de salud. La página desaconseja introducirlos, pero no los detecta ni los filtra. Firebase/Google y reCAPTCHA Enterprise pueden procesar IP y datos técnicos. La retención propuesta es de 90 días con revisión manual mensual y borrado en un máximo de 120 días; no hay borrado automático.
 
 Estado de seguridad comprobado:
 
 - Firestore `(default)` existe en `europe-southwest1` (Madrid). En consola, la app está en producción. Las reglas remotas actuales deniegan el acceso de clientes.
-- El archivo local `firestore.rules` **no** es deny-all para siempre: si se despliega, permite crear documentos de feedback con categoría/texto/fecha de servidor dentro de los límites definidos y deniega lectura, actualización y borrado. Por tanto, su despliegue abre escrituras públicas limitadas y debe ser una decisión explícita, después de resolver privacidad y retención.
+- El archivo local `firestore.rules` **no** es deny-all para siempre: si se despliega, permite crear documentos con categoría/texto/consentimiento/versiones/fechas dentro de los límites definidos y deniega lectura, actualización y borrado. Su despliegue abre escrituras públicas limitadas y requiere protección App Check efectiva.
 - reCAPTCHA Enterprise Essentials tiene clave web registrada en App Check para `ancla-222e2.web.app` y `ancla-222e2.firebaseapp.com`; la app web figura registrada con Fraud Defense. Firestore muestra «No se aplica»: enforcement no activo. No hay métricas de solicitudes.
 - No se han desplegado reglas, activado feedback ni enviado comentarios. La clave de sitio está únicamente en `.env.local` y no se imprime en documentación.
 
-Condiciones previas para valorar activar feedback, que requieren decisión de Sergio:
+Condiciones previas para activar feedback:
 
-1. Proporcionar y aprobar responsable y canal de privacidad/soporte; asesoría confirma información legal aplicable.
-2. Elegir y comunicar plazo de retención y proceso de borrado; determinar quién revisa y borra entradas.
-3. Decidir aceptar comentarios públicos y entender que el campo libre puede contener información sensible a pesar de las advertencias.
-4. Confirmar reglas y proyecto; desplegar las reglas limitadas, probar create permitido y lectura/edición/borrado denegados, y habilitar enforcement de App Check tras revisar sus métricas.
-5. Hacer revisión de privacidad y comprobar consumo y cuotas del plan Spark antes de activar envíos.
+1. Revisar la propuesta de base jurídica, proveedores y transferencias con asesoría adecuada.
+2. Confirmar que se podrá ejecutar la revisión mensual y borrado manual de comentarios vencidos y sensibles.
+3. Confirmar reglas y proyecto; desplegar las reglas limitadas, verificar create permitido y lectura/edición/borrado denegados, y habilitar enforcement de App Check.
+4. Verificar los límites de Firebase Spark antes de activar envíos; no cambiar a Blaze ni vincular facturación.
 
 ## Privacidad de la app Android
 

@@ -29,11 +29,11 @@ La app usa Photon de forma explícita y puntual, con identificación del cliente
 
 ## Web, feedback y Firebase
 
-La web no está desplegada. Hosting existe para `ancla-222e2`, el proyecto permanece en Spark y no tiene facturación vinculada. La configuración web local está en `.env.local`, ignorado por Git; no copiarlo ni exponer sus valores en documentación o capturas.
+La web está publicada en `https://ancla-222e2.web.app`; el proyecto permanece en Spark y no tiene facturación vinculada. La configuración web local está en `.env.local`, ignorado por Git; no copiarlo ni exponer sus valores en documentación o capturas.
 
-El formulario web está desactivado (`VITE_FEEDBACK_ENABLED=false`). Si se habilitase, el código enviaría categoría, texto libre y timestamp generado por servidor a Firestore; no solicita identidad, pero el campo libre puede contenerla o incluir datos de salud. La interfaz pide no aportarlos, sin detectar ni filtrarlos. Firebase/Google y reCAPTCHA Enterprise pueden procesar IP y datos técnicos. No existe aún plazo de retención decidido ni procedimiento de borrado del feedback.
+El formulario web está desactivado (`VITE_FEEDBACK_ENABLED=false`). La propuesta preparada envía categoría, texto, consentimiento afirmativo, versión del aviso y marcas de tiempo a Firestore; no solicita identidad. Tras un envío, muestra un ID de documento como referencia para solicitudes. El campo libre todavía puede contener datos personales o de salud; la interfaz lo desaconseja, pero no los detecta ni filtra. Firebase/Google y reCAPTCHA Enterprise pueden procesar IP y datos técnicos. La retención propuesta es de 90 días con revisión manual mensual, lo que supone eliminar cada registro antes de que cumpla 120 días. No hay borrado automático configurado.
 
-Firestore remoto tiene reglas de producción que actualmente deniegan accesos de clientes. Las reglas locales `firestore.rules`, si se despliegan, permitirían escrituras públicas limitadas de feedback y denegarían lectura, actualización y borrado. App Check registra la app web con reCAPTCHA Enterprise/Fraud Defense, pero enforcement de Firestore no está activo y no hay métricas. No desplegar esas reglas ni habilitar el formulario hasta decidir la retención, completar privacidad, probar reglas y activar/verificar enforcement de App Check. El envío no tiene protección por autenticación de usuario ni mecanismo de revisión automática del texto.
+Firestore remoto tiene reglas de producción que actualmente deniegan accesos de clientes. Las reglas locales `firestore.rules`, si se despliegan, solo permitirían crear feedback con consentimiento/versiones y límites esperados; deniegan lectura, actualización y borrado desde cliente. App Check registra la app web con reCAPTCHA Enterprise/Fraud Defense, pero enforcement de Firestore no está activo y no hay métricas. El borrador ahora propone consentimiento (RGPD 6.1.a) y conservación limitada, pero esos criterios no están activos ni tienen revisión jurídica. No desplegar las reglas ni habilitar el formulario hasta revisar los proveedores y el aviso, asegurar que se puede cumplir el borrado manual, probar reglas y activar/verificar enforcement de App Check. El envío no tiene autenticación de usuario ni revisión automática del texto.
 
 No se han enviado datos de prueba. Feedback se concibe como opinión voluntaria sobre experiencia de uso, no como prueba de seguridad o eficacia clínica.
 
@@ -41,12 +41,12 @@ No se han enviado datos de prueba. Feedback se concibe como opinión voluntaria 
 
 - Threat model y revisión independiente de código y dependencias.
 - Pruebas de corrupción de datos, reinstalación, actualización y revocación de claves.
-- Política pública de privacidad y contacto responsable revisados por asesoría.
+- Política pública de privacidad, base jurídica propuesta, proveedores y contacto responsable revisados antes de activar feedback.
 - Verificar manifiesto, permisos efectivos, tráfico con inspección autorizada y ausencia de telemetría accidental.
 - Revisar requisitos normativos por público, territorios y finalidad declarada.
-- Completar responsable/contacto, finalidad/base jurídica aplicable, derechos, conservación, proceso de borrado y demás campos del borrador de `website/privacy.html` con información y asesoría; no inventarlos.
+- La identidad/contacto y finalidad propuestos están en `website/privacy.html`; revisar con asesoría la base jurídica, la información de proveedores y el procedimiento real de borrado antes de activarlo.
 - Decidir licencia del código y estrategia de GitHub, separadas de los derechos del nombre, logotipo y contenidos.
-- Antes de activar feedback, decidir retención, revisar proveedores/regiones y desplegar y verificar reglas y enforcement de App Check.
+- Antes de activar feedback, verificar que se podrá ejecutar la retención propuesta, revisar proveedores/regiones y desplegar y verificar reglas y enforcement de App Check.
 
 ## Referencias técnicas
 

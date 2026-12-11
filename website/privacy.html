@@ -18,7 +18,7 @@
   <main id="contenido" class="wrap" style="padding:45px 0 80px;max-width:820px">
     <span class="pill">Borrador: no publicar como política definitiva</span>
     <h1>Privacidad en Ancla</h1>
-    <p class="lead">Esta página describe el comportamiento comprobado de la app y de la web. El sitio informativo está publicado, pero esta página sigue siendo un borrador: no la consideres una política definitiva. El formulario de comentarios permanece desactivado.</p>
+    <p class="lead">Esta página describe el comportamiento comprobado de la app y de la web y la propuesta preparada para los comentarios. El sitio informativo está publicado, pero esta página sigue siendo un borrador: no la consideres una política definitiva. El formulario de comentarios permanece desactivado.</p>
 
     <h2>Datos almacenados en Android</h2>
     <p>El plan personal, contactos que añadas, notas de Mi refugio, diario, registros de ánimo, objetivos y preferencias se guardan en un bloque local cifrado con AES-GCM. La clave se almacena en Android Keystore. No se requiere cuenta y la app no tiene un servidor propio de perfiles.</p>
@@ -28,8 +28,9 @@
     <p>Al exportar una entrada o compartir apartados del plan, Android muestra el selector de aplicaciones. Solo se comparte el contenido que eliges. La aplicación seleccionada puede conservar o reenviar lo que recibe. Ancla no crea enlaces públicos ni envía alertas automáticamente.</p>
 
     <h2>Comentarios desde la web</h2>
-    <p>El formulario está desactivado y no recibe comentarios. Si se habilitase, el código enviaría a Cloud Firestore la categoría elegida (idea, problema o experiencia), el texto escrito y una marca de tiempo generada por el servidor. No hay campos para nombre, teléfono o correo; aun así, el texto libre podría contener datos personales o de salud. La interfaz pide no incluirlos, pero no puede detectarlos ni eliminarlos automáticamente.</p>
-    <p>La web está alojada en Firebase Hosting. La configuración preparada usa Firebase/Cloud Firestore y App Check con reCAPTCHA Enterprise; estos servicios pueden recibir la dirección IP y datos técnicos de conexión. El proyecto de Firestore está en la región europe-southwest1 (Madrid). En la configuración comprobada, las reglas remotas deniegan el acceso de clientes, la protección de App Check no está aplicada a Firestore y el formulario sigue desactivado. No se han enviado comentarios. El formulario debe permanecer desactivado hasta aprobar esta información, decidir conservación y borrado, desplegar y verificar reglas y protección de acceso.</p>
+    <p>El formulario está desactivado y no recibe comentarios. Si se habilita, enviará a Cloud Firestore la categoría elegida (idea, problema o experiencia), el texto escrito, la confirmación de consentimiento, la versión del aviso aceptado y marcas de tiempo generadas por el servidor. No solicitará nombre, teléfono ni correo. El texto libre puede revelar datos personales o de salud: no los incluyas. No se pretende recoger información clínica; si se detecta un comentario con datos personales o de salud, se eliminará en cuanto sea posible.</p>
+    <p>La finalidad propuesta es revisar sugerencias y problemas de uso para mejorar Ancla. La base propuesta es tu consentimiento, que se pedirá con una casilla sin marcar y se podrá retirar escribiendo al contacto indicado. Los comentarios se conservarán durante un máximo de 120 días: se revisarán mensualmente y se borrarán manualmente al superar 90 días. La solicitud de acceso o borrado debe incluir el código de referencia mostrado después del envío para localizar el comentario.</p>
+    <p>La web está alojada en Firebase Hosting. La configuración preparada usa Firebase/Cloud Firestore y App Check con reCAPTCHA Enterprise; Google puede recibir la dirección IP y datos técnicos de conexión. El contenido de Firestore se aloja en europe-southwest1 (Madrid), aunque la ubicación de esa base no describe por sí sola el tratamiento de los datos técnicos ni el acceso de proveedores. Consulta las <a href="https://firebase.google.com/support/privacy/" rel="noopener noreferrer">prácticas de privacidad de Firebase</a> y sus <a href="https://firebase.google.com/terms/data-processing-terms" rel="noopener noreferrer">condiciones de tratamiento</a>. La configuración comprobada sigue denegando el acceso de clientes a Firestore y no aplica enforcement de App Check. El formulario permanece desactivado, no se han enviado comentarios y las reglas locales aún no se han desplegado.</p>
     <p>El formulario no es un canal de emergencias ni de atención personal. Las opiniones que se reciban serían comentarios de experiencia de uso, no una evaluación ni validación clínica.</p>
 
     <h2>Búsqueda de recursos y servicios externos</h2>
@@ -39,21 +40,21 @@
     <h2>Permisos, ayuda y límites</h2>
     <p>Android solo solicita ubicación aproximada cuando tocas «Buscar cerca de mí»; también puedes buscar una localidad manualmente. Para llamar, Ancla abre el marcador del dispositivo con el número preparado: no inicia llamadas ni envía SMS. La app no monitoriza a quien la usa, no avisa a contactos y no puede pedir ayuda por sí misma. Los recursos dependen del territorio y de la disponibilidad de servicios externos.</p>
 
-    <h2>Responsable y decisiones pendientes</h2>
+    <h2>Responsable, derechos y estado del formulario</h2>
     <div class="urgent-note">
-      <p>He completado la descripción técnica que se puede comprobar en el proyecto. Para convertir este borrador en un aviso definitivo aún hacen falta decisiones y datos que solo tú puedes confirmar. No publiques esta página como política definitiva mientras haya pendientes:</p>
+      <p>Responsable del tratamiento: <strong>Sergio Fariñas Fernández</strong>. Contacto para privacidad y soporte: <a href="mailto:sefafe10@gmail.com">sefafe10@gmail.com</a>. No es un servicio de crisis ni se garantiza respuesta clínica.</p>
     </div>
     <ul>
-      <li><strong>Identidad y contacto del responsable:</strong> falta confirmar el nombre legal que quieres publicar y facilitar un canal de privacidad que revises. No he publicado tu correo de cuenta ni he inventado dirección postal o datos de identificación.</li>
-      <li><strong>Conservación y borrado del feedback:</strong> elegir cuánto tiempo guardar los comentarios y quién los revisará y eliminará. La interfaz no identifica a quien los envía, y las reglas actuales tampoco permiten borrar comentarios desde el cliente.</li>
-      <li><strong>Base jurídica y derechos:</strong> confirmar finalidad y base jurídica con asesoramiento adecuado, y definir cómo responderás a solicitudes de acceso, rectificación, supresión u otros derechos y a reclamaciones ante la autoridad de control.</li>
-      <li><strong>Proveedores y transferencias:</strong> verificar contratos, condiciones, ubicación y posibles transferencias internacionales de Firebase/Google/reCAPTCHA, Photon/Komoot, OpenStreetMap y Google Maps antes de describirlas como definitivas.</li>
-      <li><strong>Soporte y vigencia:</strong> decidir un canal de soporte atendido (no es un servicio de crisis) y la fecha desde la que se aplicará el aviso aprobado.</li>
+      <li>Para ejercer los derechos de acceso, rectificación, supresión, limitación u oposición, escribe a <a href="mailto:sefafe10@gmail.com">sefafe10@gmail.com</a>. Para localizar un comentario anónimo, incluye su código de referencia; la retirada del consentimiento no afecta a los tratamientos previos.</li>
+      <li>Puedes presentar una reclamación ante la <a href="https://www.aepd.es/" rel="noopener noreferrer">Agencia Española de Protección de Datos</a>.</li>
+      <li>La región configurada para Firestore es Madrid. Google publica sus condiciones de tratamiento y subencargados; consulta esos documentos para conocer medidas y transferencias que puedan aplicar a sus servicios. Photon/Komoot, OpenStreetMap y Google Maps son servicios externos independientes con sus propias condiciones.</li>
+      <li>La retención propuesta requiere una rutina manual real de revisión y borrado mensual; no existe borrado automático configurado.</li>
+      <li>El formulario no se activará hasta desplegar y verificar reglas de Firestore, aplicar App Check, comprobar la casilla de consentimiento y confirmar el proceso de borrado. Esta página continúa siendo un borrador, pendiente de revisar la información de proveedores y recibir una revisión jurídica antes de tratar comentarios.</li>
     </ul>
     <p>La licencia del código y los derechos de uso del nombre, logotipo y contenidos son decisiones separadas y siguen pendientes. No se ha elegido una licencia para el repositorio.</p>
 
     <h2>Historial</h2>
-    <p>Borrador actualizado el 11 de diciembre de 2026 a partir del código y la configuración comprobados. No es una política definitiva y debe revisarse de nuevo si cambia la implementación.</p>
+    <p>Borrador actualizado el 11 de diciembre de 2026 a partir del código y la configuración comprobados. Las decisiones propuestas para feedback todavía no están activas; revisar el texto si cambia la implementación o la configuración de proveedores.</p>
     <p><a href="index.html">Volver a Ancla</a></p>
   </main>
 </body>

@@ -176,7 +176,7 @@
           <p class="lead">El formulario está desactivado y no recibe comentarios. Cuando se habilite tras completar las decisiones de privacidad y seguridad, permitirá compartir una idea o señalar un problema de uso; las opiniones no representan una validación clínica. No es un canal de ayuda urgente.</p>
         </div>
         <div class="feedback-panel">
-          <p class="feedback-privacy"><strong>Cuida tu privacidad:</strong> no incluyas nombres, teléfonos, correos ni detalles personales o de salud. Si en el futuro se habilita el envío, Cloud Firestore recibiría la categoría y el comentario; Firebase y reCAPTCHA Enterprise recibirían también la IP y datos técnicos de la conexión. La conservación aún no está definida.</p>
+          <p class="feedback-privacy"><strong>Cuida tu privacidad:</strong> no incluyas nombres, teléfonos, correos ni detalles personales o de salud. Si se habilita, Firestore recibirá la categoría, el comentario y la confirmación de consentimiento; Firebase y reCAPTCHA Enterprise pueden recibir la IP y datos técnicos de conexión. Los comentarios se conservarán hasta 120 días y se borrarán manualmente.</p>
           <form id="feedback-form" novalidate>
             <label for="feedback-category">Tipo de comentario</label>
             <select id="feedback-category" name="category" required>
@@ -189,7 +189,12 @@
             <textarea id="feedback-message" name="message" rows="5" minlength="10" maxlength="1200" required placeholder="Cuéntanos qué cambiarías, sin añadir datos que te identifiquen."></textarea>
             <div class="feedback-meta"><span>Entre 10 y 1.200 caracteres.</span><span id="feedback-counter">0 / 1200</span></div>
 
-            <p id="feedback-status" class="feedback-status" role="status" aria-live="polite">El formulario no acepta comentarios. Faltan decisiones de privacidad y conservación, despliegue y comprobación de reglas, y verificación de App Check.</p>
+            <label class="feedback-consent" for="feedback-consent">
+              <input id="feedback-consent" name="consent" type="checkbox" required>
+              <span>He leído el <a href="privacy.html">aviso de privacidad</a> y consiento que se use mi categoría y comentario para revisar y mejorar Ancla. Puedo retirar el consentimiento por correo usando el código de referencia del envío.</span>
+            </label>
+
+            <p id="feedback-status" class="feedback-status" role="status" aria-live="polite">El formulario sigue desactivado. Antes de abrirlo hay que verificar consentimiento, borrado manual, reglas de Firestore y protección App Check.</p>
             <button class="btn feedback-submit" id="feedback-submit" type="submit" disabled>Enviar comentario</button>
           </form>
         </div>

@@ -249,6 +249,9 @@ h3 { margin: 0 0 9px; font-size: 1.16rem; line-height: 1.3; }
 #feedback-form textarea { min-height: 132px; padding: 12px; resize: vertical; }
 #feedback-form select:focus-visible, #feedback-form textarea:focus-visible { outline: 3px solid #9a6b27; outline-offset: 3px; }
 #feedback-form textarea::placeholder { color: #64736f; opacity: 1; }
+.feedback-consent { display: grid; grid-template-columns: 20px 1fr; align-items: start; gap: 10px; margin-top: 8px; color: var(--muted); font-size: .9rem; font-weight: 400 !important; line-height: 1.5; }
+.feedback-consent input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--teal); }
+.feedback-consent a { color: var(--teal-dark); }
 .feedback-meta { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .84rem; }
 .feedback-status { min-height: 1.6em; margin: 8px 0 0; color: var(--muted); font-size: .92rem; }
 .feedback-status[data-state="error"] { color: #9c3d37; }

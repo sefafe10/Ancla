@@ -6,6 +6,7 @@ const feedbackForm = document.querySelector("#feedback-form");
 if (feedbackForm) {
   const messageField = feedbackForm.elements.message;
   const categoryField = feedbackForm.elements.category;
+  const consentField = feedbackForm.elements.consent;
   const submitButton = document.querySelector("#feedback-submit");
   const status = document.querySelector("#feedback-status");
   const counter = document.querySelector("#feedback-counter");
@@ -47,15 +48,18 @@ if (feedbackForm) {
       const database = createFeedbackDb();
       if (!database) throw new Error("Firebase aún no está configurado.");
 
-      await addDoc(collection(database, "feedback"), {
+      const feedbackRef = await addDoc(collection(database, "feedback"), {
         category: categoryField.value,
         message,
+        consent: consentField.checked,
+        consentVersion: "2026-12-11",
+        consentedAt: serverTimestamp(),
         createdAt: serverTimestamp(),
       });
 
       feedbackForm.reset();
       refreshCounter();
-      setStatus("Gracias. Tu comentario se ha recibido.", "success");
+      setStatus(`Gracias. Tu comentario se ha recibido. Guarda este código para cualquier solicitud sobre él: ${feedbackRef.id}`, "success");
     } catch {
       setStatus("No se pudo enviar ahora. Tu comentario no se ha confirmado; inténtalo más tarde.", "error");
     } finally {
