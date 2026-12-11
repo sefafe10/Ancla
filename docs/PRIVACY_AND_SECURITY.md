@@ -1,6 +1,6 @@
 # Privacidad y seguridad
 
-Estado local de desarrollo, 10 de diciembre de 2026. Pendiente de auditoría independiente y revisión legal. El borrador de aviso público está en `website/privacy.html` y contiene marcadores que deben completarse antes de publicarlo.
+Estado revisado, 11 de diciembre de 2026. La política pública está en `website/privacy.html`; describe el comportamiento observado y debe revisarse cuando cambien la app, la web o sus proveedores. Este documento técnico no sustituye una revisión jurídica.
 
 ## Datos de la app
 
@@ -31,9 +31,9 @@ La app usa Photon de forma explícita y puntual, con identificación del cliente
 
 La web está publicada en `https://ancla-222e2.web.app`; el proyecto permanece en Spark y no tiene facturación vinculada. La configuración web local está en `.env.local`, ignorado por Git; no copiarlo ni exponer sus valores en documentación o capturas.
 
-El formulario web está desactivado (`VITE_FEEDBACK_ENABLED=false`). La propuesta preparada envía categoría, texto, consentimiento afirmativo, versión del aviso y marcas de tiempo a Firestore; no solicita identidad. Tras un envío, muestra un ID de documento como referencia para solicitudes. El campo libre todavía puede contener datos personales o de salud; la interfaz lo desaconseja, pero no los detecta ni filtra. Firebase/Google y reCAPTCHA Enterprise pueden procesar IP y datos técnicos. La retención propuesta es de 90 días con revisión manual mensual, lo que supone eliminar cada registro antes de que cumpla 120 días. No hay borrado automático configurado.
+El formulario web recoge solo tres selecciones cerradas (tipo, sección y aspecto), una casilla de consentimiento afirmativo, la confirmación de edad mínima, la versión del aviso y marcas de tiempo. No permite texto libre ni pide identidad. Tras un envío correcto muestra el ID del documento como referencia. Firebase/Google y reCAPTCHA Enterprise pueden procesar IP y datos técnicos. El plazo publicado es un máximo de 120 días, con revisión y borrado manual mensual al superar 60 días para dejar margen. No hay borrado automático configurado; cumplir el plazo requiere efectuar esa tarea manualmente.
 
-Firestore remoto tiene reglas de producción que actualmente deniegan accesos de clientes. Las reglas locales `firestore.rules`, si se despliegan, solo permitirían crear feedback con consentimiento/versiones y límites esperados; deniegan lectura, actualización y borrado desde cliente. App Check registra la app web con reCAPTCHA Enterprise/Fraud Defense, pero enforcement de Firestore no está activo y no hay métricas. El borrador ahora propone consentimiento (RGPD 6.1.a) y conservación limitada, pero esos criterios no están activos ni tienen revisión jurídica. No desplegar las reglas ni habilitar el formulario hasta revisar los proveedores y el aviso, asegurar que se puede cumplir el borrado manual, probar reglas y activar/verificar enforcement de App Check. El envío no tiene autenticación de usuario ni revisión automática del texto.
+Firestore remoto tiene reglas de producción que actualmente deniegan accesos de clientes. Las reglas locales `firestore.rules`, si se despliegan, solo permitirían crear feedback con selecciones cerradas, consentimiento/versiones/fechas esperadas; deniegan lectura, actualización y borrado desde cliente. App Check registra la app web con reCAPTCHA Enterprise/Fraud Defense, pero enforcement de Firestore no está activo y el panel aún muestra que no hay métricas. Por tanto, las reglas no deben desplegarse como escritura pública ni el formulario debe activarse hasta habilitar y verificar enforcement de App Check. El envío no tiene autenticación de usuario ni revisión automática; el diseño de opciones cerradas evita almacenar narraciones personales.
 
 No se han enviado datos de prueba. Feedback se concibe como opinión voluntaria sobre experiencia de uso, no como prueba de seguridad o eficacia clínica.
 
@@ -41,12 +41,13 @@ No se han enviado datos de prueba. Feedback se concibe como opinión voluntaria 
 
 - Threat model y revisión independiente de código y dependencias.
 - Pruebas de corrupción de datos, reinstalación, actualización y revocación de claves.
-- Política pública de privacidad, base jurídica propuesta, proveedores y contacto responsable revisados antes de activar feedback.
+- Revisar con asesoría la base jurídica, proveedores, transferencias y deberes de información antes de presentar la política como asesoramiento legal definitivo.
 - Verificar manifiesto, permisos efectivos, tráfico con inspección autorizada y ausencia de telemetría accidental.
 - Revisar requisitos normativos por público, territorios y finalidad declarada.
-- La identidad/contacto y finalidad propuestos están en `website/privacy.html`; revisar con asesoría la base jurídica, la información de proveedores y el procedimiento real de borrado antes de activarlo.
+- El responsable y contacto publicados son los datos indicados por el titular. La política no publica domicilio postal; comprobar si el servicio concreto queda sujeto a los deberes de información de la LSSI y completar el aviso legal con un domicilio profesional si corresponde, sin exponer una dirección privada sin decidirlo.
+- Confirmar que se podrá ejecutar la revisión mensual y borrado manual, y vigilar límites del plan Spark; no existe borrado automático.
 - Decidir licencia del código y estrategia de GitHub, separadas de los derechos del nombre, logotipo y contenidos.
-- Antes de activar feedback, verificar que se podrá ejecutar la retención propuesta, revisar proveedores/regiones y desplegar y verificar reglas y enforcement de App Check.
+- Antes de activar feedback, desplegar y verificar las reglas limitadas y el enforcement de App Check; no activar si la consola no permite confirmar la protección.
 
 ## Referencias técnicas
 

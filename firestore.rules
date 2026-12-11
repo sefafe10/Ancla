@@ -3,15 +3,17 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /feedback/{feedbackId} {
-      allow create: if request.resource.data.keys().hasAll(['category', 'message', 'consent', 'consentVersion', 'consentedAt', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['category', 'message', 'consent', 'consentVersion', 'consentedAt', 'createdAt'])
+      allow create: if request.resource.data.keys().hasAll(['category', 'area', 'aspect', 'consent', 'consentVersion', 'ageConfirmed', 'consentedAt', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['category', 'area', 'aspect', 'consent', 'consentVersion', 'ageConfirmed', 'consentedAt', 'createdAt'])
         && request.resource.data.category is string
         && request.resource.data.category in ['idea', 'problem', 'experience']
-        && request.resource.data.message is string
-        && request.resource.data.message.size() >= 10
-        && request.resource.data.message.size() <= 4800
+        && request.resource.data.area is string
+        && request.resource.data.area in ['home', 'progress', 'diary', 'safety', 'exercises', 'nearby', 'support', 'website', 'other']
+        && request.resource.data.aspect is string
+        && request.resource.data.aspect in ['hard_to_understand', 'hard_to_find', 'not_working', 'accessibility', 'improvement', 'positive']
         && request.resource.data.consent == true
         && request.resource.data.consentVersion == '2026-12-11'
+        && request.resource.data.ageConfirmed == true
         && request.resource.data.consentedAt == request.time
         && request.resource.data.createdAt == request.time;
 

@@ -148,8 +148,8 @@
         <div class="section-heading">
           <span class="eyebrow">Datos personales</span>
           <h2 id="privacy-title">Tu información, en contexto</h2>
-          <p class="lead">Este resumen describe el comportamiento observado en la versión revisada de la app. El aviso completo sigue siendo un borrador: faltan los datos del responsable y la revisión jurídica.</p>
-          <a class="text-link" href="privacy.html">Leer el borrador del aviso de privacidad <span aria-hidden="true">→</span></a>
+          <p class="lead">El aviso explica qué datos se quedan en tu dispositivo, qué se comparte al usar servicios externos y cómo se gestionan las selecciones de feedback.</p>
+          <a class="text-link" href="privacy.html">Leer la política de privacidad <span aria-hidden="true">→</span></a>
         </div>
         <div class="privacy-points">
           <article class="privacy-point">
@@ -173,10 +173,10 @@
         <div class="section-heading">
           <span class="eyebrow">Tu opinión cuenta</span>
           <h2 id="feedback-title">¿Qué mejorarías de Ancla?</h2>
-          <p class="lead">El formulario está desactivado y no recibe comentarios. Cuando se habilite tras completar las decisiones de privacidad y seguridad, permitirá compartir una idea o señalar un problema de uso; las opiniones no representan una validación clínica. No es un canal de ayuda urgente.</p>
+          <p class="lead">Estamos preparando un formulario breve para recoger opiniones sobre la experiencia de uso. No es un canal de ayuda urgente ni una evaluación clínica.</p>
         </div>
         <div class="feedback-panel">
-          <p class="feedback-privacy"><strong>Cuida tu privacidad:</strong> no incluyas nombres, teléfonos, correos ni detalles personales o de salud. Si se habilita, Firestore recibirá la categoría, el comentario y la confirmación de consentimiento; Firebase y reCAPTCHA Enterprise pueden recibir la IP y datos técnicos de conexión. Los comentarios se conservarán hasta 120 días y se borrarán manualmente.</p>
+          <p class="feedback-privacy"><strong>Privacidad:</strong> cuando esté disponible, este formulario no tendrá texto libre ni pedirá datos personales. La política explica qué selecciones se guardarían y durante cuánto tiempo.</p>
           <form id="feedback-form" novalidate>
             <label for="feedback-category">Tipo de comentario</label>
             <select id="feedback-category" name="category" required>
@@ -185,16 +185,39 @@
               <option value="experience">Experiencia de uso</option>
             </select>
 
-            <label for="feedback-message">Tu comentario</label>
-            <textarea id="feedback-message" name="message" rows="5" minlength="10" maxlength="1200" required placeholder="Cuéntanos qué cambiarías, sin añadir datos que te identifiquen."></textarea>
-            <div class="feedback-meta"><span>Entre 10 y 1.200 caracteres.</span><span id="feedback-counter">0 / 1200</span></div>
+            <label for="feedback-area">¿En qué parte de Ancla?</label>
+            <select id="feedback-area" name="area" required>
+              <option value="home">Inicio</option>
+              <option value="progress">Progreso</option>
+              <option value="diary">Diario</option>
+              <option value="safety">Plan de seguridad</option>
+              <option value="exercises">Ejercicios</option>
+              <option value="nearby">Buscar apoyo cercano</option>
+              <option value="support">Apoyo y contactos</option>
+              <option value="website">Web</option>
+              <option value="other">Otra parte</option>
+            </select>
+
+            <label for="feedback-aspect">¿Qué quieres señalar?</label>
+            <select id="feedback-aspect" name="aspect" required>
+              <option value="hard_to_understand">No se entiende bien</option>
+              <option value="hard_to_find">Cuesta encontrarlo</option>
+              <option value="not_working">Algo no funciona</option>
+              <option value="accessibility">Lectura o accesibilidad</option>
+              <option value="improvement">Una posible mejora</option>
+              <option value="positive">Algo que te ha gustado</option>
+            </select>
 
             <label class="feedback-consent" for="feedback-consent">
               <input id="feedback-consent" name="consent" type="checkbox" required>
-              <span>He leído el <a href="privacy.html">aviso de privacidad</a> y consiento que se use mi categoría y comentario para revisar y mejorar Ancla. Puedo retirar el consentimiento por correo usando el código de referencia del envío.</span>
+              <span>He leído la <a href="privacy.html">política de privacidad</a> y consiento que se usen mis selecciones para mejorar Ancla. Puedo retirar el consentimiento por correo usando el código de referencia del envío.</span>
+            </label>
+            <label class="feedback-consent" for="feedback-age">
+              <input id="feedback-age" name="ageConfirmed" type="checkbox" required>
+              <span>Confirmo que tengo 14 años o más.</span>
             </label>
 
-            <p id="feedback-status" class="feedback-status" role="status" aria-live="polite">El formulario sigue desactivado. Antes de abrirlo hay que verificar consentimiento, borrado manual, reglas de Firestore y protección App Check.</p>
+            <p id="feedback-status" class="feedback-status" role="status" aria-live="polite">El formulario aún no está disponible. Puedes consultar la <a href="privacy.html">política de privacidad</a>.</p>
             <button class="btn feedback-submit" id="feedback-submit" type="submit" disabled>Enviar comentario</button>
           </form>
         </div>
